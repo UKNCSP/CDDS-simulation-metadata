@@ -137,14 +137,20 @@ aerosol/mmrso4_tavg-al-hxy-u@mon:ap4  # approved
 aerosol/mmrso4_tavg-h2m-hxy-u@day:ap6  # approved
 aerosol/mmrss_tavg-al-hxy-u@mon:ap4  # approved
 aerosol/mmrss_tavg-h2m-hxy-u@day:ap6  # approved
+aerosol/od550aer_tavg-u-hxy-u@day:ap6  # approved
 aerosol/od550aer_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/od550dust_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/od550lt1aer_tavg-u-hxy-u@mon:ap4  # approved
+aerosol/od865aer_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/sfpm10_tavg-h2m-hxy-u@day:ap6  # approved
 aerosol/sfpm25_tavg-h2m-hxy-u@day:ap6  # approved
 aerosol/so2_tavg-al-hxy-u@mon:ap4  # approved
 aerosol/so2_tavg-h2m-hxy-u@day:ap6  # approved
+aerosol/tatp_tavg-u-hxy-u@mon:ap4  # approved
+aerosol/ua_tavg-10hPa-hxy-air@day:ap6  # approved
+aerosol/wa_tavg-al-hxy-u@mon:ap4  # approved
 aerosol/wetdust_tavg-u-hxy-u@mon:ap4  # approved
+aerosol/zg_tavg-10hPa-hxy-air@day:ap6  # approved
 atmos/albisccp_tavg-u-hxy-cl@day:ap6  # approved
 atmos/albisccp_tavg-u-hxy-cl@mon:ap5  # approved
 atmos/bldep_tavg-u-hxy-u@mon:ap4  # approved
@@ -462,8 +468,6 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #aerosol/mmrso4_tpt-h2m-hs-u@3hr:apt  # embargoed
 #aerosol/mmrss_tpt-h2m-hs-u@3hr:apt  # embargoed
 #aerosol/od443aer_tavg-u-hxy-u@mon:ap4  # embargoed
-#aerosol/od550aer_tavg-u-hxy-u@day:ap6  # embargoed
-#aerosol/od865aer_tavg-u-hxy-u@mon:ap4  # embargoed
 #aerosol/reffclwtop_tavg-u-hxy-cl@mon:ap4  # embargoed
 #aerosol/rluscsaf_tavg-u-hxy-u@mon:ap4  # embargoed
 #aerosol/rlutaf_tavg-u-hxy-u@mon:ap4  # embargoed
@@ -472,10 +476,6 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #aerosol/rsutcsaf_tavg-u-hxy-u@mon:ap4  # embargoed
 #aerosol/sfpm10_tavg-al-hxy-u@mon:ap4  # embargoed
 #aerosol/so2_tpt-h2m-hs-u@3hr:apt  # embargoed
-#aerosol/tatp_tavg-u-hxy-u@mon:ap4  # embargoed
-#aerosol/ua_tavg-10hPa-hxy-air@day:ap6  # embargoed
-#aerosol/wa_tavg-al-hxy-u@mon:ap4  # embargoed
-#aerosol/zg_tavg-10hPa-hxy-air@day:ap6  # embargoed
 #atmos/ci_tavg-u-hxy-u@mon:ap5  # embargoed
 #atmos/clmisr_tavg-h16-hxy-air@mon:ap5  # embargoed
 #atmos/evspsbl_tavg-u-hxy-lnd@day:ap6  # embargoed
@@ -654,7 +654,7 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #atmos/hurs_tavg-h2m-hxy-u@6hr:ap7  # known-issue, approved
 #atmos/pr_tavg-u-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/pr_tavg-u-hxy-u@3hr:ap8  # known-issue, approved
-#aerosol/emiisop_tavg-u-hxy-u@mon:ap4  # known-issue, embargoed
+#aerosol/emiisop_tavg-u-hxy-u@mon:ap4  # known-issue, approved
 #aerosol/sfpm25_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/cli_tavg-al-hxy-u@day:ap6  # known-issue, approved
 #atmos/clivi_tavg-u-hxy-u@3hr:ap8  # known-issue, embargoed
