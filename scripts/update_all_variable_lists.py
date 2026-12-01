@@ -67,6 +67,12 @@ def main():
     for filename in all_workflow_metadata:
         try:
             key_info = extract_key_workflow_information(filename)
+            var_list_filename = outdir / f"{key_info['workflow_id']}_{key_info['experiment_id']}_{key_info['model_id']}.txt"
+            if var_list_filename.exists():
+                content = var_list_filename.read_text().splitlines()
+                # Skip any cloned lists
+                if any(line.startswith("# WARNING: This variable list was cloned from") for line in content):
+                    continue
             variable_dict = process_variable_dict(experiment_dict, key_info["experiment_id"],
                                                          key_info["model_id"], key_info["variant_label"], mappings_dict)
             outfile = outdir / f"{key_info['workflow_id']}_{key_info['experiment_id']}_{key_info['model_id']}.txt"
