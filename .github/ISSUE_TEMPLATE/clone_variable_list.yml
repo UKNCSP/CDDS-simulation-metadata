@@ -21,8 +21,8 @@ body:
       label: Action
       description: Select "Clone" to copy a variable list into the target workflow, or "Remove Clone" to clear an existing clone so the target returns to automated updates.
       options:
-        - "Clone"
-        - "Remove Clone"
+        - "clone"
+        - "remove clone"
       default: 0
     validations:
       required: true
