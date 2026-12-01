@@ -169,7 +169,7 @@ def main():
     mip_docs = glob_directory(MIP_DOCS_DIR, ".md")
     for doc in mip_docs:
         # Open each MIP documentation page and note each workflow metadata that is currently registered under that MIP.
-        mip = str(doc).split("/")[-1].strip(".md")
+        mip = str(doc).split("/")[-1].replace(".md", "")
         if mip in workflow_mips_dict:
             # If workflows are registered for the MIP, provide their key information and processing status as a table.
             table_data = restruct_dict_to_table(workflow_mips_dict, mip)

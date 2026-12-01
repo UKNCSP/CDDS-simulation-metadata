@@ -15,5 +15,7 @@ To update the information on this page please open a branch to edit the [RFMIP p
 ## Simulations Currently Registered For This MIP
 | Simulation | Model Workflow ID | In Processing? |
 | ----- | ----- | ----- |
-| UKCM2-0-LL piClim-aer r1i1p1f1 | [u-dz915](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dz915.cfg) | ❌ |
-| UKCM2a-0-HH piClim-aer r1i1p1f1 | [u-dy414](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dy414.cfg) | ❌ |
+| UKCM2-0-LL piClim-aer r1i1p1f1 | [u-dz915](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dz915.cfg) | ✅ |
+| UKCM2-0-LL piClim-ghg r1i1p1f1 | [u-dz917](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dz917.cfg) | ❌ |
+| UKCM2a-0-HH piClim-aer r1i1p1f1 | [u-dy414](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dy414.cfg) | ✅ |
+| UKESM1-3-LL piClim-aer r1i1p1f1 | [u-ed379](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-ed379.cfg) | ✅ |

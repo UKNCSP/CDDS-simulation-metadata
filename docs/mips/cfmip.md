@@ -15,4 +15,5 @@ To update the information on this page please open a branch to edit the [CFMIP p
 ## Simulations Currently Registered For This MIP
 | Simulation | Model Workflow ID | In Processing? |
 | ----- | ----- | ----- |
-| UKCM2a-0-HH amip-p4K r1i1p1f1 | [u-dx115](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dx115.cfg) | ❌ |
+| UKCM2-0-LL amip-piForcing r1i1p1f1 | [u-ec555](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-ec555.cfg) | ❌ |
+| UKCM2a-0-HH amip-p4K r1i1p1f1 | [u-dx115](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dx115.cfg) | ✅ |
