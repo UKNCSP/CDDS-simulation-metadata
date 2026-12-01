@@ -17,7 +17,7 @@ from datetime import datetime
 from common import get_issue
 from constants import DR_VERSION, WORKFLOW_METADATA_DIR
 
-
+NO_RESPONSE = "_No response_"
 VARIABLE_LIST_DIR = Path(f"variables/v{DR_VERSION}")
 CLONE_REMOVAL_HEADER = [
     "# NOTE: This variable list was previously cloned from another workflow. This clone has since been removed.\n",
@@ -46,11 +46,13 @@ def process_issue_form(issue_body: str) -> tuple:
     match = re.findall(r"### (.+?)\n\s*\n?(.+)", issue_body)
     for field, value in set(match):
         clean = field.strip().lower().replace(" ", "_")
-        form_content[clean] = value.strip()
+        value = value.strip()
+        # Unanswered optional fields are rendered as "_No response_"; treat them as missing.
+        form_content[clean] = None if value in ("", NO_RESPONSE) else value
 
-    action = form_content.get("action", None)
-    target = form_content.get("target_model_workflow_id", None)
-    source = form_content.get("source_model_workflow_id", None)
+    action = form_content.get("action")
+    target = form_content.get("target_model_workflow_id")
+    source = form_content.get("source_model_workflow_id")
 
     return action, target, source
 
