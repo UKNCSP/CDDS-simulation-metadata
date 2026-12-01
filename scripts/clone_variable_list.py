@@ -1,0 +1,177 @@
+# (C) British Crown Copyright 2026, Met Office.
+# Please see LICENSE.md for license details.
+"""This script takes the body of the issue form 'Clone Variable List' and uses its content to generate a
+ Copy the variable list from a source workflow to a target workflow, or remove an existing clone.
+
+ NOTE: This script is the backbone of '.github/workflows/clone_variable_list.yml' and relies upon
+'.github/ISSUE_TEMPLATE/clone_variable_list.yml'. Changes to any of these files may result in errors in the others.
+"""
+
+import re
+import glob
+import configparser
+
+from pathlib import Path
+from datetime import datetime
+
+from common import get_issue
+from scripts.constants import DR_VERSION, WORKFLOW_METADATA_DIR
+
+
+VARIABLE_LIST_DIR = Path(f"variables/v{DR_VERSION}")
+CLONE_REMOVAL_HEADER = [
+    "# NOTE: This variable list was previously cloned from another workflow. This clone has since been removed.\n",
+    "# To add a new clone, please fill out the issue form here "
+    "https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=clone_variable_list.yml \n",
+    "# To attempt to generate a variable list from the current data request, please ask a member of the CDDS team to "
+    "trigger the `update_all_variable_lists` action.\n"
+]
+
+
+def process_issue_form(issue_body: str) -> tuple:
+    """Process the issue form content to extract the action, target workflow ID and source workflow ID.
+
+    Parameters
+    ----------
+    issue_body : str
+        The body of the issue form.
+
+    Returns
+    -------
+    tuple
+        action (`clone` or `remove_clone`), target workflow id, source workflow id
+    """
+    form_content = {}
+    # Process and clean the issue body into a dictionary of field and input
+    match = re.findall(r"### (.+?)\n\s*\n?(.+)", issue_body)
+    for field, value in set(match):
+        clean = field.strip().lower().replace(" ", "_")
+        form_content[clean] = value.strip()
+
+    action = form_content.get("action", None)
+    target = form_content.get("target_model_workflow_id", None)
+    source = form_content.get("source_model_workflow_id", None)
+
+    return action, target, source
+
+
+def identify_variable_list(workflow_id: str) -> str:
+    """Identifies the variable list for a given workflow ID.
+
+    Parameters
+    ----------
+    workflow_id : str
+        The workflow ID.
+
+    Returns
+    -------
+    str
+        The path to the variable list.
+    """
+    variable_list = glob.glob(str(VARIABLE_LIST_DIR / f"{workflow_id}*.txt"))
+    if len(variable_list) == 0:
+        raise ValueError(f"Variable list for {workflow_id} not found.")
+    if len(variable_list) > 1:  # Each workflow should only have one variable list associated with it.
+        raise ValueError(f"Multiple variable lists found for {workflow_id}.")
+
+    return variable_list[0]
+
+
+def construct_target_variable_list_path(target: str) -> Path:
+    """Construct the path for the target variable list using the target workflow ID and the experiment and model listed
+    in its metadata configuration file.
+
+    Parameters
+    ----------
+    target : str
+        The target model workflow ID.
+
+    Returns
+    -------
+    Path
+        The path to the target variable list.
+    """
+    target_metadata_config = WORKFLOW_METADATA_DIR / f"{target}.cfg"
+    if not Path.exists(target_metadata_config):
+        raise ValueError(f"Target metadata config file for {target} not found")
+
+    config = configparser.ConfigParser()
+    config.read(target_metadata_config)
+    model = config.get("metadata", "model_id", fallback=None)
+    experiment = config.get("metadata", "experiment_id", fallback=None)
+    if not model or not experiment:
+        raise ValueError(f"Unable to determine model or experiment for {target}")
+
+    return VARIABLE_LIST_DIR / f"{target}_{experiment}_{model}.txt"
+
+
+def construct_target_variable_list(source_variable_list: str, source: str, number: int) -> list[str]:
+    """Uses the source variable list to create the target variable list. The source varaible list is coppied and the
+    header is replaced with a clone warning.
+
+    Parameters
+    ----------
+    source_variable_list: str
+        The path to the source variable list.
+    source: str
+        The source workflow ID.
+    number: int
+        The issue number.
+
+    Returns
+    -------
+    list[str]
+        The target variable list content.
+    """
+    clone_header = [
+        "# WARNING: This variable list was cloned from {} on {} at the request of CDDS-simulation-metadata issue #{}\n"
+        "".format(source, datetime.today().strftime('%Y-%m-%d'), number),
+        "# WARNING: This variable list may not accurately reperesent the variables present in the data request.\n",
+        "# Note: only global variables are currently producible by CDDS\n"
+    ]
+
+    with open(source_variable_list, "r") as f:
+        source_lines = [line for line in f if not line.startswith("# ")]  # Ignore the existing header.
+
+    return clone_header + source_lines
+
+
+def main():
+    issue = get_issue()
+    issue_body = issue.get("body")
+    issue_number = issue.get("number")
+
+    action, target, source = process_issue_form(issue_body)
+
+    if action == "clone":
+        # Confirm that the appropriate inputs have been provided.
+        if not target or not source:
+            raise ValueError("Target and source workflow IDs are required")
+
+        source_variable_list = identify_variable_list(source)
+        target_variable_list_path = construct_target_variable_list_path(target)
+        target_variable_list_content = construct_target_variable_list(source_variable_list, source, issue_number)
+
+        # Write the cloned variable list to the target path.
+        with open(target_variable_list_path, "w") as f:
+            f.writelines(target_variable_list_content)
+
+    elif action == "remove_clone":
+        # A source is not needed for removal. If one is given, raise an error since the input has become ambiguous and
+        # suggests that the user may have selected the incorrect action.
+        if source or not target:
+            raise ValueError("Only the target workflow ID is require to remove a clone. Please check inputs.")
+
+        target_variable_list = identify_variable_list(target)
+
+        # Override the cloned variable list with the cloned removal header. All variables will be removed from the list.
+        with open(target_variable_list, "w") as f:
+            f.writelines(CLONE_REMOVAL_HEADER)
+
+    # Raise an error if no action is taken to avoid silent failures.
+    else:
+        raise RuntimeError("Unrecognised action given")
+
+
+if __name__ == "__main__":
+    main()
