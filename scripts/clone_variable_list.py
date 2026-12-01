@@ -156,7 +156,7 @@ def main():
         with open(target_variable_list_path, "w") as f:
             f.writelines(target_variable_list_content)
 
-    elif action == "remove_clone":
+    elif action == "remove clone":
         # A source is not needed for removal. If one is given, raise an error since the input has become ambiguous and
         # suggests that the user may have selected the incorrect action.
         if source or not target:
