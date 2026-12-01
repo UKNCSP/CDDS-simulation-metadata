@@ -136,7 +136,7 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
     with open(source_variable_list, "r") as f:
         source_lines = [line for line in f if not line.startswith("# ")]  # Ignore the existing header.
 
-    if not source_lines:
+    if not any(line.strip() for line in source_lines):
         raise RuntimeError("The requested source variable list is empty and does not contain any variables.")
 
     return clone_header + source_lines
