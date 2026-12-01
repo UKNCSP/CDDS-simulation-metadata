@@ -176,7 +176,7 @@ def main():
             raise ValueError("Only the target workflow ID is require to remove a clone. Please check inputs.")
 
         target_variable_list = identify_variable_list(target)
-        old_content = target_variable_list_path.read_text().splitlines()
+        old_content = Path(target_variable_list).read_text().splitlines()
         is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_content)
         if not is_clone:
             raise RuntimeError("Cannot remove clone from non-clone list")
