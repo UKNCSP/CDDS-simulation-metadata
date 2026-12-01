@@ -14,4 +14,5 @@ To update the information on this page please open a branch to edit the [C4MIP p
 ## Simulations Currently Registered For This MIP
 | Simulation | Model Workflow ID | In Processing? |
 | ----- | ----- | ----- |
-| | |
+| UKESM1-3-LL 1pctCO2-bgc r1i1p1f1 | [u-ea229](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-ea229.cfg) | ✅ |
+| UKESM1-3-LL 1pctCO2-rad r1i1p1f1 | [u-ea246](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-ea246.cfg) | ✅ |

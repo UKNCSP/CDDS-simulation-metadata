@@ -22,6 +22,5 @@ To update the information on this page please open a branch to edit the [HighRes
 
 <!--Please do not make any changes beyond this point-->
 ## Simulations Currently Registered For This MIP
-| Simulation | Model Workflow ID | In Processing? |
-| ----- | ----- | ----- |
-| UKCM2a-0-HH highresSST-present r1i1p1f1 | [u-dy126](https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/workflow_metadata/u-dy126.cfg) |  |
+
+No workflows/simulations are currently registered for this MIP.
