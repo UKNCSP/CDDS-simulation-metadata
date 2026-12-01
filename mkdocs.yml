@@ -34,8 +34,11 @@ nav:
     - UKCM2a-0-HH: models/ukcm2a-0-hh.md
     - UKESM1-3-LL: models/ukesm1-3-ll.md
   - CMIP7 MIPs:
+    - AerChemMIP: mips/aerchemmip.md
+    - C4MIP: mips/c4mip.md
     - CFMIP: mips/cfmip.md
     - CMIP: mips/cmip.md
+    - DAMIP: mips/damip.md
     - HighResMIP: mips/highresmip.md
     - PMIP: mips/pmip.md
     - RFMIP: mips/rfmip.md
