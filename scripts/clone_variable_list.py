@@ -125,6 +125,7 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
     list[str]
         The target variable list content.
     """
+    source_lines = []
     clone_header = [
         "# WARNING: This variable list was cloned from {} on {} at the request of CDDS-simulation-metadata issue #{}\n"
         "".format(source, datetime.today().strftime('%Y-%m-%d'), number),
@@ -134,6 +135,9 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
 
     with open(source_variable_list, "r") as f:
         source_lines = [line for line in f if not line.startswith("# ")]  # Ignore the existing header.
+
+    if not source_lines:
+        raise RuntimeError("The requested source variable list is empty and does not contain any variables.")
 
     return clone_header + source_lines
 
