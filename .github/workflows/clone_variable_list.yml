@@ -47,15 +47,12 @@ jobs:
         run: |
           cat "$RUNNER_TEMP/clone_error.log"
           error=$(tail -n 1 "$RUNNER_TEMP/clone_error.log")
-          gh issue comment "$NUMBER" --body "$BODY"
+          body=$(printf 'The variable list could not be cloned or restored to automated updates:\n\n`%s`\n\nPlease edit the issue to correct this.' "$error")
+          gh issue comment "$NUMBER" --body "$body"
           exit 1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ github.event.issue.number }}
-          BODY: |
-            The variable list could not be cloned or restored to automated updates:
-            $error.
-            Please edit the issue to correct this.
 
       - name: commit and close issue
         if: steps.clone-list.outcome == 'success'
