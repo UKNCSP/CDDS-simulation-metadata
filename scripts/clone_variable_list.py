@@ -156,6 +156,13 @@ def main():
 
         source_variable_list = identify_variable_list(source)
         target_variable_list_path = construct_target_variable_list_path(target)
+
+        old_content = target_variable_list_path.read_text().splitlines()
+        has_variables = any(line.strip() and not line.startswith("# ") for line in old_content)
+        is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_content)
+        if has_variables and not is_clone:
+            raise RuntimeError(f"The variable list for {target} already contains variables and is not a clone")
+
         target_variable_list_content = construct_target_variable_list(source_variable_list, source, issue_number)
 
         # Write the cloned variable list to the target path.
