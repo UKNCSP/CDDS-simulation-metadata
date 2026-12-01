@@ -3,6 +3,7 @@
 name: "Clone Variable List"
 description: Copy the variable list from a source workflow to a target workflow, or remove an existing clone
 title: "Clone variable list: <target model workflow ID>"
+labels: ['clone_variable_list']
 body:
 
   - type: markdown
