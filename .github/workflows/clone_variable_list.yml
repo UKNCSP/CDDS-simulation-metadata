@@ -10,7 +10,7 @@ on:
     types: [opened, edited]
 
 jobs:
-  process-metadata:
+  clone-variable-list:
     if: contains(github.event.issue.labels.*.name, 'clone_variable_list')
     runs-on: ubuntu-latest
     permissions:
