@@ -15,7 +15,7 @@ from pathlib import Path
 from datetime import datetime
 
 from common import get_issue
-from scripts.constants import DR_VERSION, WORKFLOW_METADATA_DIR
+from constants import DR_VERSION, WORKFLOW_METADATA_DIR
 
 
 VARIABLE_LIST_DIR = Path(f"variables/v{DR_VERSION}")
