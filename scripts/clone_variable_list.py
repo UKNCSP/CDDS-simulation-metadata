@@ -54,6 +54,18 @@ def process_issue_form(issue_body: str) -> tuple:
     return action, target, source
 
 
+def validate_workflow_id(target, source):
+    for workflow_id in (target, source):
+        if workflow_id in ("", None, "_No response_"):
+            continue
+        if not re.fullmatch(r"[a-z]-[a-z]{2}\d{3}", workflow_id):
+            raise ValueError(
+                f"Invalid workflow ID structure for {workflow_id}: expected u-ab123 format. Please edit the issue body "
+                "to correct this. If you believe this is an error, or need further support, please contact a member of "
+                "the CDDS team."
+            )
+
+
 def identify_variable_list(workflow_id: str) -> str:
     """Identifies the variable list for a given workflow ID.
 
@@ -197,6 +209,7 @@ def main():
     issue_number = issue.get("number")
 
     action, target, source = process_issue_form(issue_body)
+    validate_workflow_id(target, source)
 
     if action == "clone":
         # Confirm that the appropriate inputs have been provided.
