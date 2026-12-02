@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from scripts import clone_variable_list
 from scripts.clone_variable_list import (process_issue_form, validate_workflow_id, identify_variable_list,
-                                         construct_target_variable_list_path, construct_target_variable_list)
+                                         construct_target_variable_list_path, construct_target_variable_list, main)
 
 
 class TestProcessIssueForm(unittest.TestCase):
@@ -141,3 +141,51 @@ class TestConstructTargetVariableList(unittest.TestCase):
                 construct_target_variable_list(str(source_list), dummy_id, 42)
             expected = f"The requested source variable list {dummy_id} is empty and does not contain any variables."
             self.assertIn(expected, str(context.exception), msg="Failed to flag empty source variable list.")
+
+
+class TestMain(unittest.TestCase):
+
+    def test_main_clone(self):
+        issue = {
+            "body": ("### Action\n\nclone\n\n"
+                     "### Target model workflow ID\n\nu-aa111\n\n"
+                     "### Source model workflow ID\n\nu-ab123\n"),
+            "number": 42,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source_list = Path(temp_dir) / "source.txt"
+            source_list.write_text("# source header\nvariable_a\n")
+            target_list = Path(temp_dir) / "target.txt"
+            target_list.write_text("# existing header\n")
+
+            with (patch.object(clone_variable_list, "get_issue", return_value=issue),
+                  patch.object(clone_variable_list, "identify_variable_list", return_value=str(source_list)),
+                  patch.object(clone_variable_list, "construct_target_variable_list_path", return_value=target_list)):
+                clone_variable_list.main()
+            result = target_list.read_text()
+
+        self.assertIn("# WARNING: This variable list was cloned from u-ab123", result)
+        self.assertIn("variable_a\n", result)
+
+    def test_main_remove_clone(self):
+        issue = {
+            "body": ("### Action\n\nremove clone\n\n"
+                     "### Target model workflow ID\n\nu-aa111\n\n"
+                     "### Source model workflow ID\n\n_No response_\n"),
+            "number": 42,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target_list = Path(temp_dir) / "target.txt"
+            target_list.write_text("# WARNING: This variable list was cloned from u-ab123\nvariable_a\n")
+
+            with (patch.object(clone_variable_list, "get_issue", return_value=issue),
+                  patch.object(clone_variable_list, "identify_variable_list", return_value=str(target_list))):
+                clone_variable_list.main()
+
+            result = target_list.read_text().splitlines(keepends=True)
+
+        self.assertEqual(result, clone_variable_list.CLONE_REMOVAL_HEADER)
+
+
+if __name__ == "__main__":
+    unittest.main()
