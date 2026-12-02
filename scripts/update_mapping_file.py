@@ -14,8 +14,10 @@ import json
 from constants import MAPPINGS_FILE_LOCATION, DR_VERSION
 from common import get_latest_cdds_release
 
+from datetime import date
+
 README_TEMPLATE = """
-<!--(C) British Crown Copyright 2025-2026, Met Office. Please see LICENSE.md for license details.-->
+<!--(C) British Crown Copyright 2025-{}, Met Office. Please see LICENSE.md for license details.-->
 # CDDS Simulation Metadata For CMIP7
 [![Deploy static content to Pages]({})]({})
 
@@ -77,4 +79,6 @@ badge_link = "https://github.com/UKNCSP/CDDS-simulation-metadata/actions/workflo
 workflow_link = "https://github.com/UKNCSP/CDDS-simulation-metadata/actions/workflows/deploy_pages.yml"
 cdds_release = get_latest_cdds_release()
 with open("README.md", "w") as f:
-    f.write(README_TEMPLATE.format(badge_link, workflow_link, mapping_file_version, DR_VERSION, cdds_release))
+    f.write(README_TEMPLATE.format(
+        date.today().year, badge_link, workflow_link, mapping_file_version, DR_VERSION, cdds_release)
+    )
