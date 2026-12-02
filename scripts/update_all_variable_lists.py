@@ -67,7 +67,8 @@ def main():
     for filename in all_workflow_metadata:
         try:
             key_info = extract_key_workflow_information(filename)
-            var_list_filename = outdir / f"{key_info['workflow_id']}_{key_info['experiment_id']}_{key_info['model_id']}.txt"
+            var_list_filename = (outdir /
+                                 f"{key_info['workflow_id']}_{key_info['experiment_id']}_{key_info['model_id']}.txt")
             if var_list_filename.exists():
                 content = var_list_filename.read_text().splitlines()
                 # Skip any cloned lists
