@@ -32,15 +32,16 @@ def read_json(source_path: Path):
 
 
 def get_issue() -> dict[str, str]:
-    """Extracts the issue body from the submitted issue form.
+    """Extracts the issue body and number from the submitted issue form.
 
     Returns
     -------
     dict[str, str]
-        The issue body as a dictionary.
+        The issue body and issue number as a dictionary.
     """
     return {
         "body": os.environ.get("ISSUE_BODY"),
+        "number": os.environ.get("ISSUE_NUMBER"),
     }
 
 

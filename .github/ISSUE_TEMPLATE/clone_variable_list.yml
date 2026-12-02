@@ -1,0 +1,44 @@
+# (C) British Crown Copyright 2026, Met Office.
+# Please see LICENSE.md for license details.
+name: "Clone Variable List"
+description: Copy the variable list from a source workflow to a target workflow, or remove an existing clone
+title: "Clone variable list: <target model workflow ID>"
+labels: ['clone_variable_list']
+body:
+
+  - type: markdown
+    attributes:
+      value: |
+        # Clone a variable list from one workflow for use with another
+
+        Use this form to copy the variable list of a **source** workflow into a **target** workflow. The cloned file records the source workflow, this issue number and the clone date in its header, and is then skipped by the automated variable-list updates.
+
+        To reverse a clone and return the target to normal automated updates, choose "Remove Clone"; only the target workflow ID is required.
+
+  - type: dropdown
+    id: instructions
+    attributes:
+      label: Action
+      description: Select "Clone" to copy a variable list into the target workflow, or "Remove Clone" to clear an existing clone so the target returns to automated updates.
+      options:
+        - "clone"
+        - "remove clone"
+      default: 0
+    validations:
+      required: true
+
+  - type: input 
+    id: model_workflow_id
+    attributes:
+      label: Target Model Workflow ID
+      description: The ID of the workflow whose variable list will be replaced by the clone (or have its clone removed).
+      placeholder: "e.g. u-aw310"
+    validations:
+      required: true
+
+  - type: input 
+    id: clone_model_workflow_id
+    attributes:
+      label: Source Model Workflow ID
+      description: The ID of the workflow to copy the variable list from. Required when the action is "Clone"; leave blank for "Remove Clone".
+      placeholder: "e.g. u-dv623"

@@ -1,0 +1,75 @@
+# (C) British Crown Copyright 2026, Met Office.
+# Please see LICENSE.md for license details.
+
+# NOTE: This workflow is triggered only when issues labelled "clone_variable_list" are opened/editted and relies on the
+# inputs given by '.github/ISSUE_TEMPLATE/clone_variable_list.yml'
+
+name: "Clone variable list"
+on: 
+  issues:
+    types: [opened, edited]
+
+jobs:
+  clone-variable-list:
+    if: contains(github.event.issue.labels.*.name, 'clone_variable_list')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: block closed issues
+        if: github.event.issue.state == 'closed'
+        run: |
+          gh issue comment "$NUMBER" --body "$BODY"
+          echo "NOTE: The issue is currently closed. A new issue must be opened in order to process any changes."
+          exit 1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: >
+            You are attempting to edit a closed issue. A new issue must be opened in order to process any changes.
+            Your edits have **not** been processed.
+
+      - name: clone variable list
+        id: clone-list
+        run: python scripts/clone_variable_list.py 2> "$RUNNER_TEMP/clone_error.log"
+        continue-on-error: true
+        env:
+          ISSUE_BODY: |
+              ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+
+      - name: report errors
+        if: steps.clone-list.outcome == 'failure'
+        run: |
+          cat "$RUNNER_TEMP/clone_error.log"
+          error=$(tail -n 1 "$RUNNER_TEMP/clone_error.log")
+          body=$(printf 'The variable list could not be cloned or restored to automated updates:\n\n%s\n\n' "$error")
+          gh issue comment "$NUMBER" --body "$body"
+          exit 1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+
+      - name: commit and close issue
+        if: steps.clone-list.outcome == 'success'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+
+          git add *.txt
+          git commit -m "#$NUMBER: Clone variable list"
+          git push origin main
+
+          gh issue comment "$NUMBER" --body "$BODY"
+          gh issue close --repo "$REPO" "$NUMBER"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          BODY: >
+            The variable list has been cloned/restored successfully. Closing issue.
+
