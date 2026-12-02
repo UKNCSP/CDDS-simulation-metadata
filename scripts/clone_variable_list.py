@@ -74,9 +74,18 @@ def identify_variable_list(workflow_id: str) -> str:
     """
     variable_list = glob.glob(str(VARIABLE_LIST_DIR / f"{workflow_id}*.txt"))
     if len(variable_list) == 0:
-        raise ValueError(f"Variable list for {workflow_id} not found.")
+        raise ValueError(
+            f"Unable to find a variable list for {workflow_id}. This means that the workflow id has not been "
+            "registered. Please register any workflows here: "
+            "https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=add_workflow_metadata.yml"
+            "If you believe this is an error, or need further support, please contact a member of the CDDS team."
+    )
     if len(variable_list) > 1:  # Each workflow should only have one variable list associated with it.
-        raise ValueError(f"Multiple variable lists found for {workflow_id}.")
+        raise ValueError(
+            f"{len(variable_list)} variable lists have been found for {workflow_id}. Each workflow should have only "
+            "one associated variable list. Please contact a member of the CDDS team so that we can investigate and "
+            "remove the extra list(s)."
+    )
 
     return variable_list[0]
 
@@ -102,14 +111,23 @@ def construct_target_variable_list_path(target: str) -> Path:
     """
     target_metadata_config = WORKFLOW_METADATA_DIR / f"{target}.cfg"
     if not Path.exists(target_metadata_config):
-        raise ValueError(f"Target metadata config file for {target} not found")
+        raise ValueError(
+            f"The metadata configuration file for the target workflow {target} could not be found. This means that the "
+            "workflow id has not been registered. Please register any workflows here: "
+            "https://github.com/UKNCSP/CDDS-simulation-metadata/issues/new?template=add_workflow_metadata.yml"
+            "If you believe this is an error, or need further support, please contact a member of the CDDS team."
+        )
 
     config = configparser.ConfigParser()
     config.read(target_metadata_config)
     model = config.get("metadata", "model_id", fallback=None)
     experiment = config.get("metadata", "experiment_id", fallback=None)
     if not model or not experiment:
-        raise ValueError(f"Unable to determine model or experiment for {target}")
+        raise ValueError(
+            f"Unable to identify the model or experiment for {target} from {target_metadata_config}. This likely means "
+            "that this metadata has bypassed validation during registration and is missing key information. Please "
+            "contact the CDDS team for support."
+        )
 
     return VARIABLE_LIST_DIR / f"{target}_{experiment}_{model}.txt"
 
@@ -151,7 +169,13 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
         source_lines = [line for line in f if not line.startswith("# ")]
 
     if not any(line.strip() for line in source_lines):
-        raise RuntimeError("The requested source variable list is empty and does not contain any variables.")
+        raise RuntimeError(
+            f"The requested source variable list {source} is empty and does not contain any variables. You can confirm "
+            "this by viewing the file here: "
+            f"https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/{source_variable_list} "
+            "Please edit the issue body and select a different workflow to clone from. If you believe this is an "
+            "error, or need further support, please contact a member of the CDDS team."
+        )
 
     return clone_header + source_lines
 
@@ -167,7 +191,11 @@ def main():
     if action == "clone":
         # Confirm that the appropriate inputs have been provided.
         if not target or not source:
-            raise ValueError("Target and source workflow IDs are required")
+            raise ValueError(
+                "In order to clone a variable list, both a target workflow ID and source ID are required. Please edit "
+                "the issue body provide a target and source. If you believe this is an error, or need further support, "
+                "please contact a member of the CDDS team."
+            )
 
         source_variable_list = identify_variable_list(source)
         target_variable_list_path = construct_target_variable_list_path(target)
@@ -176,7 +204,11 @@ def main():
         has_variables = any(line.strip() and not line.startswith("# ") for line in old_target_list)
         is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_target_list)
         if has_variables and not is_clone:
-            raise RuntimeError(f"The variable list for {target} already contains variables and is not a clone")
+            raise RuntimeError(
+                f"The variable list for {target} already contains variables and is not a clone. We do not override "
+                "variable lists  that are already generated from the data request. If you need further support, please "
+                "contact a member of the CDDS team. Please close this issue if support is not required."
+            )
 
         new_target_variable_list_content = construct_target_variable_list(source_variable_list, source, issue_number)
 
@@ -188,14 +220,22 @@ def main():
         # A source is not needed for removal. If one is given, raise an error since the input has become ambiguous and
         # suggests that the user may have selected the incorrect action.
         if source or not target:
-            raise ValueError("Only the target workflow ID is require to remove a clone. Please check inputs.")
+            raise ValueError(
+                "To remove a clone, only the target workflow ID is needed. If you wish to clone, update the action in "
+                "the issue body to 'clone'. Otherwise, please remove the input for the source workflow ID. If you "
+                "believe this is an error, or need further support, please contact a member of the CDDS team."
+            )
 
         target_variable_list = identify_variable_list(target)
         old_target_list_content = Path(target_variable_list).read_text().splitlines()
         clone_str = "# WARNING: This variable list was cloned from"
         is_clone = any(line.startswith(clone_str) for line in old_target_list_content)
         if not is_clone:
-            raise RuntimeError("Cannot remove clone from non-clone list")
+            raise RuntimeError(
+                f"The target variable list {target} is not a clone. Please check the targetworkflow ID provided. If "
+                "you believe this is an error, or need further support, please contact a member of the CDDS team. If "
+                "support is not required, please close this issue"
+            )
 
         # Override the cloned variable list with the cloned removal header. All variables will be removed from the list.
         with open(target_variable_list, "w") as f:
@@ -203,7 +243,11 @@ def main():
 
     # Raise an error if no action is taken to avoid silent failures.
     else:
-        raise RuntimeError("Unrecognised action given")
+        raise RuntimeError(
+            f"Unrecognised action given. Expected 'clone' or 'remove clone', got {action}. Please update the issue "
+            "body to give a valid action instruction. If you believe this is an error, or need further support, please "
+            "contact a member of the CDDS team."
+        )
 
 
 if __name__ == "__main__":
