@@ -15,10 +15,8 @@ from pathlib import Path
 from datetime import datetime
 
 from common import get_issue
-from constants import DR_VERSION, WORKFLOW_METADATA_DIR
+from constants import WORKFLOW_METADATA_DIR, VARIABLE_LIST_DIR
 
-NO_RESPONSE = "_No response_"
-VARIABLE_LIST_DIR = Path(f"variables/v{DR_VERSION}")
 CLONE_REMOVAL_HEADER = [
     "# NOTE: This variable list was previously cloned from another workflow. This clone has since been removed.\n",
     "# To add a new clone, please fill out the issue form here "
@@ -47,8 +45,7 @@ def process_issue_form(issue_body: str) -> tuple:
     for field, value in set(match):
         clean = field.strip().lower().replace(" ", "_")
         value = value.strip()
-        # Unanswered optional fields are rendered as "_No response_"; treat them as missing.
-        form_content[clean] = None if value in ("", NO_RESPONSE) else value
+        form_content[clean] = None if value in ("", "_No response_") else value
 
     action = form_content.get("action")
     target = form_content.get("target_model_workflow_id")
@@ -134,7 +131,9 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
     ]
 
     with open(source_variable_list, "r") as f:
-        source_lines = [line for line in f if not line.startswith("# ")]  # Ignore the existing header.
+        # Ignore the existing header. The space after the # is important to ensure we don't remove comments in the list
+        # itself.
+        source_lines = [line for line in f if not line.startswith("# ")]
 
     if not any(line.strip() for line in source_lines):
         raise RuntimeError("The requested source variable list is empty and does not contain any variables.")
@@ -157,17 +156,17 @@ def main():
         source_variable_list = identify_variable_list(source)
         target_variable_list_path = construct_target_variable_list_path(target)
 
-        old_content = target_variable_list_path.read_text().splitlines()
-        has_variables = any(line.strip() and not line.startswith("# ") for line in old_content)
-        is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_content)
+        old_target_list = target_variable_list_path.read_text().splitlines()
+        has_variables = any(line.strip() and not line.startswith("# ") for line in old_target_list)
+        is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_target_list)
         if has_variables and not is_clone:
             raise RuntimeError(f"The variable list for {target} already contains variables and is not a clone")
 
-        target_variable_list_content = construct_target_variable_list(source_variable_list, source, issue_number)
+        new_target_variable_list_content = construct_target_variable_list(source_variable_list, source, issue_number)
 
         # Write the cloned variable list to the target path.
         with open(target_variable_list_path, "w") as f:
-            f.writelines(target_variable_list_content)
+            f.writelines(new_target_variable_list_content)
 
     elif action == "remove clone":
         # A source is not needed for removal. If one is given, raise an error since the input has become ambiguous and
@@ -176,8 +175,9 @@ def main():
             raise ValueError("Only the target workflow ID is require to remove a clone. Please check inputs.")
 
         target_variable_list = identify_variable_list(target)
-        old_content = Path(target_variable_list).read_text().splitlines()
-        is_clone = any(line.startswith("# WARNING: This variable list was cloned from") for line in old_content)
+        old_target_list_content = Path(target_variable_list).read_text().splitlines()
+        clone_str = "# WARNING: This variable list was cloned from"
+        is_clone = any(line.startswith(clone_str) for line in old_target_list_content)
         if not is_clone:
             raise RuntimeError("Cannot remove clone from non-clone list")
 
