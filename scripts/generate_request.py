@@ -133,10 +133,8 @@ def identify_mip_convert_plugin(metadata: SectionProxy) -> str:
     model = metadata["model_id"]
     if model in ["UKCM2-0-LL", "UKCM2a-0-HH"]:
         return "UKCM2"
-    elif model == "UKESM1-3-LL":
+    elif model in ["UKESM1-3-LL", "HadGEM3-GC31-MM"]:
         return "UKESM1p3"
-    elif model == "HadGEM3-GC31-MM":
-        return "HadGEM3"
     else:
         raise RuntimeError(f"Unable to map model {model} to a valid plugin")
 
