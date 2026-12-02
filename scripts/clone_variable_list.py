@@ -190,7 +190,7 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
 
     source_lines = [line for line in source_lines if not line.startswith("# ")]
 
-    if not any(line.strip() for line in source_lines):
+    if not any(line.strip() and not line.lstrip().startswith("#") for line in source_lines):
         raise RuntimeError(
             f"The requested source variable list {source} is empty and does not contain any variables. You can confirm "
             "this by viewing the file here: "
