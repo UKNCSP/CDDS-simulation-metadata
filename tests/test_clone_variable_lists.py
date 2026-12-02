@@ -45,7 +45,7 @@ class TestIdentifyVariableList(unittest.TestCase):
             with patch.object(clone_variable_list, "VARIABLE_LIST_DIR", Path(temp_dir)):
                 with self.assertRaises(ValueError) as context:
                     identify_variable_list(dummy_id)
-                self.assertIn("Each workflow should have only ne associated variable list.", str(context.exception),
+                self.assertIn("Each workflow should have only one associated variable list.", str(context.exception),
                               msg="Failed to flag multiple variable lists found.")
 
 
@@ -56,7 +56,8 @@ class TestConstructTargetVariableListPath(unittest.TestCase):
             metadata_dir = Path(temp_dir) / "metadata"
             variable_list_dir = Path(temp_dir) / "variable_lists"
             metadata_dir.mkdir()
-            (metadata_dir / dummy_id).write_text("[metadata]\nmodel_id = UKCM2-0-LL\nexperiment_id = 1pctCO2\n")
+            (metadata_dir / f"{dummy_id}.cfg").write_text(
+                "[metadata]\nmodel_id = UKCM2-0-LL\nexperiment_id = 1pctCO2\n")
             with (patch.object(clone_variable_list, "WORKFLOW_METADATA_DIR", metadata_dir),
                   patch.object(clone_variable_list, "VARIABLE_LIST_DIR", variable_list_dir)):
                 result = construct_target_variable_list_path(dummy_id)
@@ -78,7 +79,7 @@ class TestConstructTargetVariableListPath(unittest.TestCase):
         dummy_id = "u-aa111"
         with tempfile.TemporaryDirectory() as temp_dir:
             metadata_dir = Path(temp_dir)
-            (metadata_dir / dummy_id).write_text("[metadata]\nmodel_id = UKCM2-0-LL\n")
+            (metadata_dir / f"{dummy_id}.cfg").write_text("[metadata]\nmodel_id = UKCM2-0-LL\n")
             with patch.object(clone_variable_list, "WORKFLOW_METADATA_DIR", metadata_dir):
                 with self.assertRaises(ValueError) as context:
                     construct_target_variable_list_path(dummy_id)
