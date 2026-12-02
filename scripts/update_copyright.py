@@ -33,7 +33,7 @@ def arg_parser() -> argparse.Namespace:
     Raises
     ------
     FileNotFoundError
-        If the directory given in the command linedoes not exist.
+        If the directory given in the command line does not exist.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', nargs='?', default='.', type=Path, help='Directory to scan (default: .)')
@@ -140,7 +140,7 @@ def update_file_header(path: Path, year: int) -> None:
 
 
 def main() -> None:
-    """Find eligible files and update their copyrightheaders using the current year."""
+    """Find eligible files and update their copyright headers using the current year."""
     args = arg_parser()
     year = date.today().year
 
