@@ -241,7 +241,14 @@ def write_request(filename_prefix, data: SectionProxy, request: dict, errors: li
         The request filename.
     """
     release = get_latest_cdds_release()
-    filename = f"{filename_prefix}_request_{data['model_workflow_id']}_{request['common']['package']}.cfg"
+    ensemble_id = data['mass_ensemble_member']
+    workflow_id = data['model_workflow_id']
+    package = request['common']['package']
+    if ensemble_id:
+        filename = f"{filename_prefix}_request_{workflow_id}_{ensemble_id}_{package}.cfg"
+    else:
+        filename = f"{filename_prefix}_request_{workflow_id}_{package}.cfg"
+
     with open(Path("requests") / filename, "w") as f:
         if errors:
             f.write(f"# WARNING: This request was merged by force, bypassing {errors}")
