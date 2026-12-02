@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts import clone_variable_list
-from scripts.clone_variable_list import (process_issue_form, identify_variable_list,
+from scripts.clone_variable_list import (process_issue_form, validate_workflow_id, identify_variable_list,
                                          construct_target_variable_list_path, construct_target_variable_list)
 
 
@@ -18,6 +18,19 @@ class TestProcessIssueForm(unittest.TestCase):
 
         self.assertEqual(process_issue_form(issue_body), ("remove clone", "u-aa111", None),
                          msg="Failed to parse issue form.")
+
+
+class TestValidateWorkflowID(unittest.TestCase):
+    def test_validate_workflow_id_success(self):
+        validate_workflow_id("u-aa111", "u-ab123")
+
+    def test_validate_rejects_invalid_workflow_ids(self):
+        invalid_ids = ("u-a111", "u-abc123", "U-ab123", "u-ab12x", "u-ab1234", "1-ab123")
+        for invalid_id in invalid_ids:
+            with self.assertRaises(ValueError) as context:
+                validate_workflow_id(invalid_id, "a-bc123")
+            self.assertIn("Invalid workflow ID structure", str(context.exception),
+                          msg=f"Failed to flag invalid workflow ID: {invalid_id}.")
 
 
 class TestIdentifyVariableList(unittest.TestCase):
