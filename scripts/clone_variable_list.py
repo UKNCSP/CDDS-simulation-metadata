@@ -166,6 +166,13 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
     with open(source_variable_list, "r") as f:
         # Ignore the existing header. The space after the # is important to ensure we don't remove comments in the list
         # itself.
+        if any(line.startswith("# WARNING: This variable list was cloned from") for line in f):
+            raise RuntimeError(
+                f"The requested source variable list {source} is a clone of another list. The original source can be "
+                "found in the header of the given source variable list: "
+                f"https://github.com/UKNCSP/CDDS-simulation-metadata/blob/main/{source_variable_list}."
+                "Please choose another source workflow to clone from that is not a clone. If you believe this is an "
+                "error, or need further support, please contact a member of the CDDS team.")
         source_lines = [line for line in f if not line.startswith("# ")]
 
     if not any(line.strip() for line in source_lines):
