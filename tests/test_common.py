@@ -30,12 +30,14 @@ class TestReadJson(unittest.TestCase):
 
 class TestGetIssue(unittest.TestCase):
     def test_get_issue_success(self):
-        os.environ = {"ISSUE_BODY": "foo"}
-        self.assertEqual(get_issue(), {"body": "foo"}, "Failed to extract issue body from environment variable")
+        os.environ = {"ISSUE_BODY": "foo", "ISSUE_NUMBER": "1"}
+        expected = {"body": "foo", "number": "1"}
+        self.assertEqual(get_issue(), expected, "Failed to extract issue body from environment variable.")
 
     def test_get_issue_failure(self):
         os.environ = {"ISSUE_TITLE": "bar"}
-        self.assertEqual(get_issue(), {"body": None}, "Incorrectly identified issue body when none exists")
+        expected = {"body": None, "number": None}
+        self.assertEqual(get_issue(), expected, "Incorrectly identified issue body when none exists")
 
 
 class TestProcessMetadata(unittest.TestCase):
