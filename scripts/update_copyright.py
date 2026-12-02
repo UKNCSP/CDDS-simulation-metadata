@@ -21,18 +21,44 @@ COPYRIGHT = re.compile(
 EXCLUDED_DIRECTORIES = {'.git', '.venv', 'venv', '__pycache__', 'site', '.mypy_cache', '.pytest_cache', '.ruff_cache'}
 
 
-def arg_parser():
+def arg_parser() -> argparse.Namespace:
+    """Parse command-line arguments. The script can accept a specific directory to update. If this is not given, the
+    current working directory is used as the default root.
+
+    Returns
+    -------
+    args: argparse.Namespace
+        Arguments from the command line.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the directory given in the command linedoes not exist.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', nargs='?', default='.', type=Path, help='Directory to scan (default: .)')
     args = parser.parse_args()
     if not args.directory.is_dir():
-        parser.error(f'Directory not found: {args.directory}')
+        raise FileNotFoundError(f'Directory not found: {args.directory}')
 
     return args
 
 
 def get_header(text: str, suffix: str) -> str:
-    """Return the leading comment block, preserving its whitespace and offsets."""
+    """Returns the leading comment block (header) of .py and .md files while preserving whitespace and offsets.
+
+    Parameters
+    ----------
+    text : str
+        The file content.
+    suffix : str
+        The file extension e.g. .py or .md.
+
+    Returns
+    -------
+    str
+        The leading comment block (header).
+    """
     if suffix == '.md':
         if not text.lstrip().startswith('<!--'):
             return ''
@@ -47,7 +73,22 @@ def get_header(text: str, suffix: str) -> str:
 
 
 def update_header(text: str, suffix: str, year: int) -> str:
-    """Extend an outdated copyright year, leaving the rest of the file intact."""
+    """Update the outdated copyright year in the header, leaving the rest of the file unchanged.
+
+    Parameters
+    ----------
+    text : str
+        The file content.
+    suffix : str
+        The file extension.
+    year : int
+        The year to update the copyright statement to.
+
+    Returns
+    -------
+    str
+        The updated file content.
+    """
     header = get_header(text, suffix)
     match = COPYRIGHT.search(header)
     if match is None:
@@ -64,12 +105,31 @@ def update_header(text: str, suffix: str, year: int) -> str:
 
 
 def raise_walk_error(error: OSError) -> None:
-    """Make traversal errors visible instead of silently skipping directories."""
+    """Make traversal errors visible instead of silently skipping directories.
+
+    Parameters
+    ----------
+    error : OSError
+        The error encountered.
+
+    Raises
+    ------
+    OSError
+        If an error is encountered.
+    """
     raise error
 
 
 def update_file_header(path: Path, year: int) -> None:
-    """Update a file only if needed, preserving its original bytes and newlines."""
+    """Update a file only if needed, preserving its original content and newlines.
+
+    Parameters
+    ----------
+    path : Path
+        The file to update.
+    year : int
+        The year to update to.
+    """
     # surrogateescape allows non-UTF-8 bytes to survive decoding and encoding.
     original_text = path.read_bytes().decode('utf-8', errors='surrogateescape')
     updated_text = update_header(original_text, path.suffix, year)
@@ -80,7 +140,7 @@ def update_file_header(path: Path, year: int) -> None:
 
 
 def main() -> None:
-    """Find eligible files and update their headers using the local current year."""
+    """Find eligible files and update their copyrightheaders using the current year."""
     args = arg_parser()
     year = date.today().year
 
