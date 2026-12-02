@@ -66,6 +66,11 @@ def identify_variable_list(workflow_id: str) -> str:
     -------
     str
         The path to the variable list.
+
+    Raises
+    ------
+    ValueError
+        If no variable list is found or multiple lists for a given workflow ID are found.
     """
     variable_list = glob.glob(str(VARIABLE_LIST_DIR / f"{workflow_id}*.txt"))
     if len(variable_list) == 0:
@@ -89,6 +94,11 @@ def construct_target_variable_list_path(target: str) -> Path:
     -------
     Path
         The path to the target variable list.
+
+    Raises
+    ------
+    ValueError
+        If the corresponding metadata file cannot be found or has no experiment_id or model_id.
     """
     target_metadata_config = WORKFLOW_METADATA_DIR / f"{target}.cfg"
     if not Path.exists(target_metadata_config):
@@ -121,6 +131,11 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
     -------
     list[str]
         The target variable list content.
+
+    Raises
+    ------
+    RuntimeError
+        If the source variable list is empty and does not contain any variables.
     """
     source_lines = []
     clone_header = [
@@ -142,6 +157,7 @@ def construct_target_variable_list(source_variable_list: str, source: str, numbe
 
 
 def main():
+    """Main."""
     issue = get_issue()
     issue_body = issue.get("body")
     issue_number = issue.get("number")
