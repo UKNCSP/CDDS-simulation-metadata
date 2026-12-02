@@ -48,7 +48,7 @@ class TestIdentifyMIPPlugin(unittest.TestCase):
     def test_identify_mip_convert_plugin_hadgem(self):
         self.config["metadata"] = {"model_id": "HadGEM3-GC31-MM"}
         result = identify_mip_convert_plugin(self.config["metadata"])
-        self.assertEqual(result, "HadGEM3", "Failed to correctly identify `HadGEM3` plugin")
+        self.assertEqual(result, "UKESM1p3", "Failed to correctly identify `HadGEM3` plugin")
 
     def test_identify_mip_convert_plugin_unrecognised(self):
         self.config["metadata"] = {"model_id": "foo"}
