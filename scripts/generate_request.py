@@ -111,30 +111,6 @@ def process_issue_form() -> dict[str, str]:
     return issue_info
 
 
-def validate_issue_body(issue_info: dict):
-    workflow_id = issue_info.get("model_workflow_id")
-    ens_id = issue_info.get("ensemble_member_id")
-    err_msg = []
-    # Check that model workflow ID given matches the regex
-    if not re.fullmatch(r"[a-z]-[a-z]{2}\d{3}", workflow_id):
-        err_msg.append(f"Invalid workflow ID {workflow_id}, expected u-ab123")
-
-    # Check whether an ensemble member is given and if so, does this match a file
-    ens_config_path = WORKFLOW_METADATA_DIR / f"{workflow_id}-{ens_id}.cfg"
-    if ens_id and not ens_config_path.exists():
-        err_msg.append(f"Missing file for {workflow_id}-{ens_id}")
-
-    crum_config_path = WORKFLOW_METADATA_DIR / f"{workflow_id}.cfg"
-    if not ens_id and not crum_config_path.exists():
-        err_msg.append(f"Missing file for {workflow_id}")
-
-    with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
-        gh.write(f"err_msg={". ".join(err_msg)}")
-        sys.exit(1)
-
-    return "model_workflow_id" in issue_info
-
-
 def identify_mip_convert_plugin(metadata: SectionProxy) -> str:
     """Identifies the relevant MIP convert plugin using the model id given in the workflow metadata configuration file.
 
@@ -291,28 +267,30 @@ def write_request(filename_prefix, data: SectionProxy, request: dict, errors: li
 def generate_request_config() -> None:
     """Generates a functional request file using the information given in the workflow metadata issue form."""
     issue_info = process_issue_form()
+    workflow_id = issue_info.get('model_workflow_id')
+    ens_id = issue_info.get('ensemble_member_id')
+    type = issue_info.get('request_type')
     request = REQUEST_TEMPLATE
 
     # If the user needs a JASMIN request, an additional field is needed to identify their JASMIN account (to be updated
     # locally by the user once the request has been downloaded).
-    if issue_info["request_type"] == "JASMIN Request":
+    if type == "JASMIN Request":
         request["conversion"].update({"jasmin_account": ""})
         filename_prefix = "jasmin"  # Required to help immedietly identify JASMIN based requests
-    elif issue_info["request_type"] == "Standard Met Office Request":
+    elif type == "Standard Met Office Request":
         filename_prefix = "mo"  # Required to help immedietly identify Met Office based requests
     else:
-        err_msg = (f"Unrecognised request type: '{issue_info["request_type"]}'. Expected 'JASMIN Request' or "
-                   "'Standard Met Office Request'")
+        err_msg = (f"Unrecognised request type: '{type}'. Expected 'JASMIN Request' or 'Standard Met Office Request'")
         with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
             gh.write(f"err_msg={err_msg}")
             sys.exit(1)
 
     # Identify the workflow metadata config file associated with the workflow ID given in the issue. This file must
     # exist to proceed.
-    cfg_file = f"{WORKFLOW_METADATA_DIR}/{issue_info['model_workflow_id']}.cfg"
+    cfg_file = (f"{WORKFLOW_METADATA_DIR}/{workflow_id}-{ens_id}.cfg" if ens_id
+                else f"{WORKFLOW_METADATA_DIR}/{workflow_id}.cfg")
     if not os.path.exists(cfg_file):
-        err_msg = (f"The given model workflow ID {issue_info['model_workflow_id']} does not have an associated "
-                   "metadata configuration file.")
+        err_msg = (f"The model workflow ID {workflow_id} does not have an associated metadata configuration file.")
         with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
             gh.write(f"err_msg={err_msg}")
             sys.exit(1)
