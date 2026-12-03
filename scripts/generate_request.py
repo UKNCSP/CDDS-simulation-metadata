@@ -15,10 +15,9 @@ from configparser import ConfigParser, SectionProxy
 from pathlib import Path
 from datetime import datetime
 
-from constants import MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION
+from constants import WORKFLOW_METADATA_DIR, MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION
 from common import get_latest_cdds_release
 
-WORKFLOW_METADATA_DIR = "workflow_metadata"
 VARIABLE_LIST_DIR = f"variables/v{DR_VERSION}"
 REQUEST_TEMPLATE = {
     "metadata": {
@@ -110,6 +109,30 @@ def process_issue_form() -> dict[str, str]:
         issue_info[clean] = value.strip()
 
     return issue_info
+
+
+def validate_issue_body(issue_info: dict):
+    workflow_id = issue_info.get("model_workflow_id")
+    ens_id = issue_info.get("ensemble_member_id")
+    err_msg = []
+    # Check that model workflow ID given matches the regex
+    if not re.fullmatch(r"[a-z]-[a-z]{2}\d{3}", workflow_id):
+        err_msg.append(f"Invalid workflow ID {workflow_id}, expected u-ab123")
+
+    # Check whether an ensemble member is given and if so, does this match a file
+    ens_config_path = WORKFLOW_METADATA_DIR / f"{workflow_id}-{ens_id}.cfg"
+    if ens_id and not ens_config_path.exists():
+        err_msg.append(f"Missing file for {workflow_id}-{ens_id}")
+
+    crum_config_path = WORKFLOW_METADATA_DIR / f"{workflow_id}.cfg"
+    if not ens_id and not crum_config_path.exists():
+        err_msg.append(f"Missing file for {workflow_id}")
+
+    with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
+        gh.write(f"err_msg={". ".join(err_msg)}")
+        sys.exit(1)
+
+    return "model_workflow_id" in issue_info
 
 
 def identify_mip_convert_plugin(metadata: SectionProxy) -> str:
