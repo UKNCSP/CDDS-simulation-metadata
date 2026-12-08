@@ -8,7 +8,6 @@ import json
 import os
 import requests
 import time
-import warnings
 
 from constants import META_FIELDS, CDDS_API_LINK
 
