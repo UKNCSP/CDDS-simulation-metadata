@@ -8,8 +8,9 @@ import json
 import os
 import requests
 import time
+import warnings
 
-from constants import META_FIELDS
+from constants import META_FIELDS, CDDS_API_LINK
 
 
 def read_json(source_path: Path):
@@ -116,20 +117,58 @@ def format_message(msg: dict[str, str], msg_type) -> str:
 
 
 def get_latest_cdds_release() -> str:
-    # Latest release version in the form `vX.Y.Z`
-    cdds_api_link = "https://api.github.com/repos/MetOffice/CDDS/releases"
-    max_retries = 3
+    """Gets the latest CDDS release version in the form `vX.Y.Z`.
+
+    Returns
+    -------
+    str:
+        Latest CDDS release version in the form vX.Y.Z.
+
+    Raises
+    ------
+    RuntimeError
+        If the GitHub rate limit has been exhausted without a reset time
+        If GitHub returns 403 error without rate-limit retry information.
+        If suggested wait time exceeds the `max_wait_seconds`.
+        If the latest release cannot be fetched.
+    """
+    max_retries = 3  # Prevents indefinate retries overloading GitHub
+    max_wait_seconds = 20
 
     for attempt in range(max_retries):
         try:
-            response = requests.get(cdds_api_link, timeout=10)
-            response.raise_for_status()
+            response = requests.get(CDDS_API_LINK, timeout=10)
+            response.raise_for_status()  # Raise the error if the request fails.
             latest_release = response.json()[0].get("tag_name")
+
             return latest_release
+
         except (requests.RequestException, IndexError, KeyError) as e:
+            response = e.response if isinstance(e, requests.exceptions.HTTPError) else None
+            # Handle HTTP 403 (rate limit exceeded)responses separately from other failures.
+            if response is not None and response.status_code == 403:
+                retry_after = response.headers.get("Retry-After")  # GitHub may specify a wait time, use it.
+                if retry_after is not None:
+                    wait_time = int(retry_after)
+                # Remaining == 0 confirms the primary GitHub API quota is exhausted.
+                elif response.headers.get("X-RateLimit-Remaining") == "0":
+                    reset = response.headers.get("X-RateLimit-Reset")  # Reset time is given in seconds
+                    if reset is None:
+                        # Without a reset time, a safe quota-based delay cannot be computed.
+                        raise RuntimeError("The GitHub rate limit has been exhausted without a reset time. Please "
+                                           "contact a member of the CDDS team who will re trigger the action for you.")
+                    wait_time = max(0, int(reset) - int(time.time()))  # Prevent negative wait times
+                else:
+                    raise RuntimeError(f"GitHub returned 403 without rate-limit retry information. This may indicate a "
+                                       "permissions error: {e}")
+            else:
+                wait_time = 2 ** attempt  # Use exponential backoff for non-403 request failures
+
             if attempt < max_retries - 1:
-                wait_time = 2 ** attempt  # Exponential backoff: 1s, 2s, 4s
+                if wait_time > max_wait_seconds:
+                    raise RuntimeError(f"Failed to get latest CDDS release: {e}. Suggested retry wait ({wait_time}s) "
+                                       f"exceeds the {max_wait_seconds}s maximum; stopping retries.")
                 print(f"Attempt {attempt + 1} failed: {e}. Retrying in {wait_time}s...")
                 time.sleep(wait_time)
             else:
-                raise RuntimeError("Failed to get latest CDDS release")
+                raise RuntimeError(f"Failed to get latest CDDS release: {e}")
