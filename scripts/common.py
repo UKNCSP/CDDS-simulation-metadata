@@ -159,15 +159,16 @@ def get_latest_cdds_release() -> str:
                                            "contact a member of the CDDS team who will re trigger the action for you.")
                     wait_time = max(0, int(reset) - int(time.time()))  # Prevent negative wait times
                 else:
-                    raise RuntimeError(f"GitHub returned 403 without rate-limit retry information. This may indicate a "
-                                       "permissions error: {e}")
+                    raise RuntimeError("GitHub returned 403 without rate-limit retry information. This may indicate a "
+                                       f"permissions error: {e}. Please contact a member of the CDDS team.")
             else:
                 wait_time = 2 ** attempt  # Use exponential backoff for non-403 request failures
 
             if attempt < max_retries - 1:
                 if wait_time > max_wait_seconds:
                     raise RuntimeError(f"Failed to get latest CDDS release: {e}. Suggested retry wait ({wait_time}s) "
-                                       f"exceeds the {max_wait_seconds}s maximum; stopping retries.")
+                                       f"exceeds the {max_wait_seconds}s maximum. Please contact a member of the CDDS "
+                                       "team.")
                 print(f"Attempt {attempt + 1} failed: {e}. Retrying in {wait_time}s...")
                 time.sleep(wait_time)
             else:

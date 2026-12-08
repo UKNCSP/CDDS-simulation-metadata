@@ -223,7 +223,7 @@ def validate_request(request: dict) -> list:
     return cv_errors
 
 
-def write_request(filename_prefix, data: SectionProxy, request: dict, errors: list) -> str:
+def write_request(filename_prefix, data: SectionProxy, request: dict, errors: list, release: str) -> str:
     """Writes out the fully populated REQUEST TEMPLATE dictionary to a configuration file format.
 
     Parameters
@@ -234,13 +234,14 @@ def write_request(filename_prefix, data: SectionProxy, request: dict, errors: li
         The fully populated request template fields and values as a dictionary.
     errors: list
         A list containing any errors flagged in validation
+    release: str
+        The latestCDDS release version in the form vX.Y.Z.
 
     Returns
     -------
     str
         The request filename.
     """
-    release = get_latest_cdds_release()
     filename = f"{filename_prefix}_request_{data['model_workflow_id']}_{request['common']['package']}.cfg"
     with open(Path("requests") / filename, "w") as f:
         if errors:
@@ -292,7 +293,12 @@ def generate_request_config() -> None:
     # Populate the request template with values from the workflow metadata config file and re validate where possible.
     update_request(request, config, issue_info)
     errors = validate_request(request)
-    filename = write_request(filename_prefix, config["data"], request, errors)
+    try:
+        release = get_latest_cdds_release()
+    except RuntimeError as context:
+        release = "unknown"
+        errors.append(context)
+    filename = write_request(filename_prefix, config["data"], request, errors, release)
     delim = "EOF"
 
     # Note the relative path to the generated request and assocaited variable list to help with user navigation.
