@@ -20,7 +20,7 @@ import re
 
 from difflib import get_close_matches
 
-from common import read_json
+from common import read_json, get_issue
 from constants import MAPPINGS_FILE_LOCATION, DR_FILE_LOCATION, KNOWN_ISSUES_DICT_FILE_LOCATION
 
 
@@ -194,10 +194,21 @@ def main():
     """Holds the main body of the script"""
     args = arg_parser()
     if not args:
-        print("No arguments provided.")
-        sys.exit()
+        print("No command line arguments provided, using issue body...")
+        # issue_body = get_issue()['body']
+        with open("issue.txt", "r") as f:
+            issue_body = f.read()
+        if not issue_body:
+            raise RuntimeError("No command line arguments or issue body found.")
+
+        try:
+            changes_dict = json.loads(issue_body)
+        except json.JSONDecodeError:
+            raise RuntimeError("Issue body is not valid JSON.")
+    else:
+        verify_user_input(args)
+
     source_dict = read_json(KNOWN_ISSUES_DICT_FILE_LOCATION)
-    verify_user_input(args)
     existance = check_if_input_already_exists(source_dict, args)
 
     if args.instruction == "append":
