@@ -196,8 +196,7 @@ def main():
     args = arg_parser()
     if not args:
         print("No command line arguments provided, using issue body...\n")
-        # issue_body = get_issue()['body']
-        issue_body = open("issue.txt", "r").read()
+        issue_body = get_issue()['body']
         if not issue_body:
             raise RuntimeError("No command line arguments or issue body found.")
 
