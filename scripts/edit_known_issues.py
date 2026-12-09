@@ -7,8 +7,8 @@ of this tool can be requested by a user through filling out the issue form
 Note that input is taken from the user during script execution to confirm if the selection is to be added or removed
 from the known issues dictionary.
 
-Example command line usage: 'python scripts/edit_known_issues.py "UKESM1" "1pctCO2" "*" "atmos/tas_tavg-h2m-hxy-u@day"
-"Garbled data"'.
+Example command line usage: 'python scripts/edit_known_issues.py --instruction append --source-id UKESM1
+--experiment-id 1pctCO2 --variant-label "*" --variable atmos/tas_tavg-h2m-hxy-u@day --comment "Garbled data"'.
 
 Here, "*" is used as a wildcard indicator meaning all. This is explained more carefully in arg_parser().
 """
@@ -35,15 +35,21 @@ def arg_parser() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=("This is a command line tool to append or remove an item from the "
                                                   "known_issues.json file."))
 
-    parser.add_argument("instruction", choices=("append", "remove"),
+    parser.add_argument("--instruction", choices=("append", "remove"),
                         help="Append or remove the variable from the known issues.")
-    parser.add_argument("source_id", help="The source id.")
-    parser.add_argument("experiment_id", help=("The experiment id. To append to ALL experiment IDs, input '*' upon "
-                                               "triggering the script."))
-    parser.add_argument("variant_label", help=("The variant_label. To append to ALL variant labels, input '*' upon "
-                                               "triggering the script."))
-    parser.add_argument("variable", help="The variable.")
-    parser.add_argument("comment", help="A brief explanation of the issue with the variable.")
+    parser.add_argument("--source-id", help="The source id.")
+    parser.add_argument("--experiment-id", help=("The experiment id. To append to ALL experiment IDs, input '*' upon "
+                                                 "triggering the script."))
+    parser.add_argument("--variant-label", help=("The variant_label. To append to ALL variant labels, input '*' upon "
+                                                 "triggering the script."))
+    parser.add_argument("--variable", help="The variable.")
+    parser.add_argument("--comment", help="A brief explanation of the issue with the variable.")
+
+    if len(sys.argv) == 1:
+        return None
+    elif len(sys.argv) < 7:
+        raise ValueError("Missing required arguments. Expected --instruction, --source-id, --experiment-id, "
+                         "--variant-label, --variable and --comment.")
 
     return parser.parse_args()
 
@@ -187,6 +193,9 @@ def remove_from_issues_dict(source_dict: dict, args: argparse.Namespace) -> dict
 def main():
     """Holds the main body of the script"""
     args = arg_parser()
+    if not args:
+        print("No arguments provided.")
+        sys.exit()
     source_dict = read_json(KNOWN_ISSUES_DICT_FILE_LOCATION)
     verify_user_input(args)
     existance = check_if_input_already_exists(source_dict, args)
