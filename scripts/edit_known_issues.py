@@ -10,7 +10,7 @@ from the known issues dictionary.
 Example command line usage: 'python scripts/edit_known_issues.py --instruction append --source-id UKESM1
 --experiment-id 1pctCO2 --variant-label "*" --variable atmos/tas_tavg-h2m-hxy-u@day --comment "Garbled data"'.
 
-Here, "*" is used as a wildcard indicator meaning all. This is explained more carefully in arg_parser().
+Here, "*" is used as a wildcard indicator meaning all.
 """
 
 import argparse
