@@ -357,12 +357,15 @@ ocean/hfx_tavg-u-hxy-sea@day:ond/grid-U  # approved
 ocean/hfx_tavg-u-hxy-sea@mon:onm/grid-U  # approved
 ocean/hfy_tavg-u-hxy-sea@day:ond/grid-V  # approved
 ocean/hfy_tavg-u-hxy-sea@mon:onm/grid-V  # approved
+ocean/masso_tavg-u-hm-sea@mon:onm/scalar  # approved
 ocean/mlotst_tavg-u-hxy-sea@day:ond/grid-T  # approved
 ocean/mlotst_tmax-u-hxy-sea@mon:onm/grid-T  # approved
 ocean/mlotst_tmin-u-hxy-sea@mon:onm/grid-T  # approved
 ocean/msftbarot_tavg-u-hxy-sea@mon:onm/grid-U  # approved
 ocean/obvfsq_tavg-ol-hxy-sea@mon:onm/grid-W  # approved
 ocean/pbo_tavg-u-hxy-sea@mon:onm/grid-T  # approved
+ocean/sfx_tavg-u-hxy-sea@mon:onm/grid-U  # approved
+ocean/sfy_tavg-u-hxy-sea@mon:onm/grid-V  # approved
 #ocean/so_tavg-u-hm-sea@mon  # no-mapping-found
 ocean/sob_tavg-u-hxy-sea@mon:onm/grid-T  # approved
 ocean/t20d_tavg-u-hxy-sea@mon:onm/grid-T  # approved
@@ -437,10 +440,12 @@ atmos/wsg_tmax-h10m-hxy-u@mon:ap5  # approved, priority=medium
 atmos/zg_tpt-700hPa-hxy-u@6hr:ap7  # approved, priority=medium
 atmos/zg_tpt-925hPa-hxy-u@6hr:ap7  # approved, priority=medium
 land/wetlandFrac_tavg-u-hxy-u@mon:ap5  # approved, priority=medium
+ocean/evspsbl_tavg-u-hxy-ifs@mon:onm/grid-T  # approved, priority=medium
 ocean/hfevapds_tavg-u-hxy-ifs@mon:onm/grid-T  # approved, priority=medium
 ocean/hfibthermds_tavg-ol-hxy-sea@mon:onm/grid-T  # approved, priority=medium
 ocean/hfrainds_tavg-u-hxy-ifs@mon:onm/grid-T  # approved, priority=medium
 ocean/hfrunoffds_tavg-ol-hxy-sea@mon:onm/grid-T  # approved, priority=medium
+ocean/hfsnthermds_tavg-u-hxy-sea@mon:onm/grid-T  # approved, priority=medium
 ocean/t20d_tavg-u-hxy-sea@day:ond/grid-T  # approved, priority=medium
 seaIce/sfdsi_tavg-u-hxy-si@mon:inm/icemod  # approved, priority=medium
 seaIce/sidmasstranx_tavg-u-hxy-u@mon:inm/icemod  # approved, priority=medium
@@ -549,10 +554,7 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #ocean/hfbasinpmdiff_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
 #ocean/htovgyre_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
 #ocean/htovovrt_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
-#ocean/masso_tavg-u-hm-sea@mon:onm/scalar  # embargoed
 #ocean/msfty_tavg-ol-ht-sea@mon:onm/diaptr  # embargoed
-#ocean/sfx_tavg-u-hxy-sea@mon:onm/grid-U  # embargoed
-#ocean/sfy_tavg-u-hxy-sea@mon:onm/grid-V  # embargoed
 #ocean/sltbasin_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
 #ocean/sltovgyre_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
 #ocean/sltovovrt_tavg-u-hyb-sea@mon:onm/diaptr  # embargoed
@@ -623,8 +625,6 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #landIce/sbl_tavg-u-hxy-u@day:ap6  # embargoed, priority=medium
 #landIce/snd_tavg-u-hxy-lnd@day:ap6  # embargoed, priority=medium
 #landIce/snm_tavg-u-hxy-lnd@day:ap6  # embargoed, priority=medium
-#ocean/evspsbl_tavg-u-hxy-ifs@mon:onm/grid-T  # embargoed, priority=medium
-#ocean/hfsnthermds_tavg-u-hxy-sea@mon:onm/grid-T  # embargoed, priority=medium
 #ocean/sfdsi_tavg-u-hxy-sea@mon:inm/icemod  # embargoed, priority=medium
 #ocean/siflfwbot_tavg-u-hxy-sea@mon:onm/grid-T  # embargoed, priority=medium
 #ocnBgchem/fgdms_tavg-u-hxy-sea@mon:ap5  # embargoed, priority=medium

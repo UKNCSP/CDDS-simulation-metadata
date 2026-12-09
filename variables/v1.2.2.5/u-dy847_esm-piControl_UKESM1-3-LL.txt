@@ -847,7 +847,7 @@ ocean/tossq_tavg-u-hxy-sea@mon:onm/grid-T  # approved, priority=low
 #atmos/pr_tavg-u-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/pr_tavg-u-hxy-u@3hr:ap8  # known-issue, approved
 #aerosol/no2_tavg-h2m-hxy-u@1hr:ap9  # known-issue, embargoed
-#aerosol/o3_tavg-h2m-hxy-u@1hr:ap9  # known-issue, embargoed
+#aerosol/o3_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
 #aerosol/sfpm25_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/hurs_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/huss_tavg-h2m-hxy-u@6hr:ap7  # known-issue, approved
