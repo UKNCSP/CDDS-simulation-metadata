@@ -62,11 +62,14 @@ def arg_parser() -> argparse.Namespace:
 
     if len(sys.argv) == 1:
         return None
-    elif len(sys.argv) < 7:
+
+    args = parser.parse_args()
+    required = ("instruction", "source_id", "experiment_id", "variant_label", "variable", "comment")
+    if any(getattr(args, name) is None for name in required):
         raise ValueError("Missing required arguments. Expected --instruction, --source-id, --experiment-id, "
                          "--variant-label, --variable and --comment.")
 
-    return parser.parse_args()
+    return args
 
 
 def get_valid_experiment_ids() -> list:
