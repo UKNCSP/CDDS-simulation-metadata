@@ -202,7 +202,7 @@ def remove_from_issues_dict(source_dict: dict, model, experiment, variant, varia
     dict
         The updated dictionary after removing the entry.
     """
-    source_dict[model][experiment][variant].remove(variable)
+    source_dict[model][experiment][variant].pop(variable)
 
     return source_dict
 
