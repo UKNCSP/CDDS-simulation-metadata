@@ -12,6 +12,7 @@ atmos/hfls_tavg-u-hxy-u@mon:ap5  # approved
 atmos/hfss_tavg-u-hxy-u@mon:ap5  # approved
 atmos/hur_tavg-p19-hxy-air@mon:ap5  # approved
 atmos/hur_tavg-p19-hxy-u@day:ap6  # approved
+atmos/hurs_tavg-h2m-hxy-u@6hr:ap7  # approved
 atmos/hurs_tavg-h2m-hxy-u@day:ap6  # approved
 atmos/hurs_tavg-h2m-hxy-u@mon:ap5  # approved
 atmos/hus_tavg-p19-hxy-u@day:ap6  # approved
@@ -19,6 +20,8 @@ atmos/hus_tavg-p19-hxy-u@mon:ap5  # approved
 atmos/huss_tavg-h2m-hxy-u@day:ap6  # approved
 atmos/huss_tavg-h2m-hxy-u@mon:ap5  # approved
 atmos/huss_tpt-h2m-hxy-u@3hr:ap8  # approved
+atmos/pr_tavg-u-hxy-u@1hr:ap9  # approved
+atmos/pr_tavg-u-hxy-u@3hr:ap8  # approved
 atmos/pr_tavg-u-hxy-u@day:ap6  # approved
 atmos/pr_tavg-u-hxy-u@mon:ap5  # approved
 atmos/prc_tavg-u-hxy-u@mon:ap5  # approved
@@ -142,6 +145,7 @@ aerosol/od550dust_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/od550lt1aer_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/od865aer_tavg-u-hxy-u@mon:ap4  # approved
 aerosol/sfpm10_tavg-h2m-hxy-u@day:ap6  # approved
+aerosol/sfpm25_tavg-h2m-hxy-u@1hr:ap9  # approved
 aerosol/sfpm25_tavg-h2m-hxy-u@day:ap6  # approved
 aerosol/so2_tavg-al-hxy-u@mon:ap4  # approved
 aerosol/so2_tavg-h2m-hxy-u@day:ap6  # approved
@@ -205,6 +209,7 @@ atmos/prc_tavg-u-hxy-u@day:ap6  # approved
 atmos/prra_tavg-u-hxy-u@mon:ap5  # approved
 atmos/prsn_tavg-u-hxy-u@day:ap6  # approved
 atmos/prw_tavg-u-hxy-u@day:ap6  # approved
+atmos/ps_tavg-u-hxy-u@1hr:ap9  # approved
 atmos/ptp_tavg-u-hxy-u@mon:ap4  # approved
 atmos/reffcclwtop_tavg-u-hxy-ccl@mon:ap5  # approved
 atmos/reffclic_tavg-al-hxy-ccl@mon:ap5  # approved
@@ -253,6 +258,7 @@ atmos/scldncl_tavg-u-hxy-scl@mon:ap5  # approved
 atmos/sfcWind_tmax-h10m-hxy-u@day:ap6  # approved
 atmos/ta_tavg-700hPa-hxy-air@day:ap6  # approved
 atmos/ta_tavg-p39-hy-air@mon:ap4  # approved
+atmos/tas_tavg-h2m-hxy-u@1hr:ap9  # approved
 atmos/tnhus_tavg-al-hxy-u@mon:apu  # approved
 atmos/tnhusc_tavg-al-hxy-u@mon:apu  # approved
 atmos/tnhusscpbl_tavg-al-hxy-u@mon:apu  # approved
@@ -335,11 +341,16 @@ seaIce/sispeed_tavg-u-hxy-si@mon:inm/icemod  # approved
 seaIce/snm_tavg-u-hxy-si@mon:inm/icemod  # approved
 seaIce/snw_tavg-u-hxy-si@mon:inm/icemod  # approved
 atmos/hurs_tpt-h2m-hxy-u@3hr:ap8  # approved, priority=medium
+atmos/prsn_tavg-u-hxy-u@3hr:ap8  # approved, priority=medium
 atmos/ps_tpt-u-hxy-u@3hr:ap8  # approved, priority=medium
+atmos/rlds_tavg-u-hxy-u@3hr:ap8  # approved, priority=medium
 atmos/rls_tavg-u-hxy-u@day:ap6  # approved, priority=medium
+atmos/rsds_tavg-u-hxy-u@3hr:ap8  # approved, priority=medium
 atmos/rsdsdiff_tavg-u-hxy-u@day:ap6  # approved, priority=medium
 atmos/rss_tavg-u-hxy-u@day:ap6  # approved, priority=medium
+atmos/sfcWind_tavg-h10m-hxy-u@3hr:ap8  # approved, priority=medium
 atmos/ts_tavg-u-hxy-u@day:ap6  # approved, priority=medium
+land/mrro_tavg-u-hxy-lnd@3hr:ap8  # approved, priority=medium
 land/mrsol_tpt-d10cm-hxy-lnd@3hr:ap8  # approved, priority=medium
 ocean/evspsbl_tavg-u-hxy-ifs@mon:onm/grid-T  # approved, priority=medium
 ocean/ficeberg_tavg-ol-hxy-sea@mon:onm/grid-T  # approved, priority=medium
@@ -364,10 +375,14 @@ seaIce/sistrxubot_tavg-u-hxy-si@mon:inm/icemod  # approved, priority=medium
 seaIce/sistrydtop_tavg-u-hxy-si@mon:inm/icemod  # approved, priority=medium
 seaIce/sistryubot_tavg-u-hxy-si@mon:inm/icemod  # approved, priority=medium
 aerosol/ccldncl_tavg-u-hxy-ccl@day:ap6  # approved, priority=low
+aerosol/sfpm10_tavg-h2m-hxy-u@1hr:ap9  # approved, priority=low
+atmos/hurs_tavg-h2m-hxy-u@1hr:ap9  # approved, priority=low
 atmos/loaddust_tavg-u-hxy-u@day:ap6  # approved, priority=low
 atmos/reffcclwtop_tavg-u-hxy-ccl@day:ap6  # approved, priority=low
 atmos/reffsclwtop_tavg-u-hxy-scl@day:ap6  # approved, priority=low
+atmos/rsds_tavg-u-hxy-u@1hr:ap9  # approved, priority=low
 atmos/scldncl_tavg-u-hxy-scl@day:ap6  # approved, priority=low
+atmos/sfcWind_tavg-h10m-hxy-u@1hr:ap9  # approved, priority=low
 #atmos/zhalf_ti-alh-hxy-u@fx  # no-mapping-found, priority=low
 land/mrsol_tavg-sl-hxy-lnd@mon:ap5  # approved, priority=low
 ocean/mlotstsq_tavg-u-hxy-sea@mon:onm/grid-T  # approved, priority=low
@@ -488,6 +503,7 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #seaIce/snc_tavg-u-hxy-si@mon:inm/icemod  # embargoed
 #seaIce/snd_tavg-u-hxy-sn@day:ind/icemod  # embargoed
 #seaIce/ts_tavg-u-hxy-si@day:ap6  # embargoed
+#land/mrros_tavg-u-hxy-lnd@3hr:ap8  # embargoed, priority=medium
 #ocean/sfdsi_tavg-u-hxy-sea@mon:inm/icemod  # embargoed, priority=medium
 #ocean/siflfwbot_tavg-u-hxy-sea@mon:onm/grid-T  # embargoed, priority=medium
 #seaIce/siage_tavg-u-hxy-si@mon:inm/icemod  # embargoed, priority=medium
@@ -541,20 +557,8 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #ocean/rsdoabsorb_tavg-ol-hxy-sea@yr:onm/grid-T  # Yearly variables unable to be processed at this time, embargoed, priority=low
 #ocean/somint_tavg-u-hxy-sea@yr:onm/grid-T  # Yearly variables unable to be processed at this time, embargoed, priority=low
 #ocean/tnpeo_tavg-u-hxy-sea@yr:onm/grid-T  # Yearly variables unable to be processed at this time, embargoed, priority=low
-#atmos/hurs_tavg-h2m-hxy-u@6hr:ap7  # known-issue, approved
-#atmos/pr_tavg-u-hxy-u@1hr:ap9  # known-issue, approved
-#atmos/pr_tavg-u-hxy-u@3hr:ap8  # known-issue, approved
 #aerosol/emiisop_tavg-u-hxy-u@mon:ap4  # known-issue, approved
-#aerosol/sfpm25_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
-#atmos/ps_tavg-u-hxy-u@1hr:ap9  # known-issue, approved
 #atmos/ta_tavg-al-hxy-u@mon:ap5  # known-issue, embargoed
-#atmos/tas_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved
-#atmos/prsn_tavg-u-hxy-u@3hr:ap8  # known-issue, approved, priority=medium
-#atmos/rlds_tavg-u-hxy-u@3hr:ap8  # known-issue, approved, priority=medium
-#atmos/rsds_tavg-u-hxy-u@3hr:ap8  # known-issue, approved, priority=medium
-#atmos/sfcWind_tavg-h10m-hxy-u@3hr:ap8  # known-issue, approved, priority=medium
-#land/mrro_tavg-u-hxy-lnd@3hr:ap8  # known-issue, approved, priority=medium
-#land/mrros_tavg-u-hxy-lnd@3hr:ap8  # known-issue, embargoed, priority=medium
 #seaIce/sicompstren_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
 #seaIce/siforcecoriolx_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
 #seaIce/siforcecorioly_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
@@ -562,10 +566,6 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #seaIce/siforceintstry_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
 #seaIce/siforcetiltx_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
 #seaIce/siforcetilty_tavg-u-hxy-si@mon:inm/icemod  # known-issue, embargoed, priority=medium
-#aerosol/sfpm10_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved, priority=low
-#atmos/hurs_tavg-h2m-hxy-u@1hr:ap9  # known-issue, approved, priority=low
-#atmos/rsds_tavg-u-hxy-u@1hr:ap9  # known-issue, approved, priority=low
-#atmos/sfcWind_tavg-h10m-hxy-u@1hr:ap9  # known-issue, approved, priority=low
 #aerosol/vt100_tavg-100hPa-hy-air@mon  # unknown (no stream information available)
 #atmos/dmc_tavg-alh-hxy-u@mon  # unknown (no stream information available)
 #atmos/loadpoa_tavg-u-hxy-u@day  # unknown (no stream information available)
@@ -672,9 +672,9 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #aerosol/nh50_tavg-al-hxy-u@mon  # do-not-produce (not available with this model)
 #aerosol/no_tavg-al-hxy-u@mon:ap4  # do-not-produce (not available with this model)
 #aerosol/no2_tavg-al-hxy-u@mon:ap4  # do-not-produce (not available with this model)
-#aerosol/no2_tavg-h2m-hxy-u@1hr:ap9  # known-issue, do-not-produce (not available with this model)
+#aerosol/no2_tavg-h2m-hxy-u@1hr:ap9  # do-not-produce (not available with this model)
 #aerosol/noy_tavg-p39-hy-air@mon:ap4  # do-not-produce (not available with this model)
-#aerosol/o3_tavg-h2m-hxy-u@1hr:ap9  # known-issue, do-not-produce (not available with this model)
+#aerosol/o3_tavg-h2m-hxy-u@1hr:ap9  # do-not-produce (not available with this model)
 #aerosol/o3_tmax-h2m-hxy-u@day:ap6  # do-not-produce (not available with this model)
 #aerosol/o3loss_tavg-al-hxy-u@mon:ap4  # do-not-produce (not available with this model)
 #aerosol/o3prod_tavg-al-hxy-u@mon:ap4  # do-not-produce (not available with this model)
@@ -918,7 +918,7 @@ ocean/thkcellvo_tavg-ol-hxy-sea@mon:onm/grid-V  # approved, priority=low
 #ocean/wppwindsea_tavg-u-hxy-sea@mon  # do-not-produce (not available with this model)
 #ocean/wppwindsea_tpt-u-hxy-sea@3hr  # do-not-produce (not available with this model)
 #ocnBgchem/chl_tavg-ol-hxy-sea@mon  # do-not-produce (not available with this model)
-#ocnBgchem/dfe_tavg-ols-hxy-sea@mon  # known-issue, do-not-produce (not available with this model)
+#ocnBgchem/dfe_tavg-ols-hxy-sea@mon  # do-not-produce (not available with this model)
 #ocnBgchem/dissic_tavg-ol-hxy-sea@mon  # do-not-produce (not available with this model)
 #ocnBgchem/fgco2_tavg-u-hxy-sea@mon  # do-not-produce (not available with this model)
 #ocnBgchem/no3_tavg-ol-hxy-sea@mon  # do-not-produce (not available with this model)
