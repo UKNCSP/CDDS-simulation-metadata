@@ -46,7 +46,7 @@ jobs:
           ISSUE_BODY: |
               ${{ github.event.issue.body }}
           # pipe preseves newline properties for multilines
-        run: python scripts/update_known_issues.py 2> "$RUNNER_TEMP/update_known_issues_error.log"
+        run: python scripts/edit_known_issues.py 2> "$RUNNER_TEMP/update_known_issues_error.log"
         continue-on-error: true
 
       - name: report errors
