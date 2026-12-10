@@ -190,3 +190,5 @@ MIP_DOCS_DIR = Path("docs/mips")
 
 FILESET_ESTIMATES_DIR = Path("fileset_storage_estimates")
 VARIABLE_LIST_DIR = Path(f"variables/v{DR_VERSION}")
+
+CDDS_API_LINK = "https://api.github.com/repos/MetOffice/CDDS/releases"
