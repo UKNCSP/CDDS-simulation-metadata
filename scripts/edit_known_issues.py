@@ -106,7 +106,7 @@ def validate_input(model: str, experiment: str, variant: str, valid_experiments:
     ValueError
         If an invalid entry is provided as an argument by the user.
     """
-    if model not in (VALID_MODELS + ["*"]):
+    if model not in VALID_MODELS:
         raise ValueError(f"Invalid model '{model}'.")
     if experiment not in (valid_experiments + ["*"]):
         raise ValueError(f"Invalid experiment '{experiment}'.")
