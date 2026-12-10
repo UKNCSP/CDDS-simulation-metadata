@@ -7,7 +7,7 @@ CURRENT MAPPINGS FILE VERSION: v2026-12-09
 
 CURRENT DATA REQUEST VERSION: 1.2.2.5
 
-CURRENT CDDS RELEASE VERSION: v4.0.8
+CURRENT CDDS RELEASE VERSION: v4.0.9
 
 This CDDS simulation metadata repository is designed to process and store CMIP7 workflow metadata. If you have a new
 workflow that you wish to register, please fill out the issue form marked 'Add/Modify Workflow Metadata'. Upon form
