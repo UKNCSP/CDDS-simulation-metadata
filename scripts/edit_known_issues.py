@@ -254,7 +254,8 @@ def main():
 
                     elif instruction == "remove":
                         if existance is True:
-                            source_dict = remove_from_issues_dict(source_dict, args)
+                            source_dict = remove_from_issues_dict(source_dict, model, experiment_id, variant_label,
+                                                                  variable)
                             print(f"Successfully removed {model}.{experiment_id}.{variant_label}.{variable} from the "
                                   "known issues.")
                             success += 1
