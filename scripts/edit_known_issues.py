@@ -7,7 +7,7 @@ with a valid JSON formatted issue body by applying the label "update_known_issue
 opened, processed, validated, committed and closed automatically: triggered by a user on CDDS running the tool
 `cdds_remove_failed_variables -i <request.cfg>`.
 
-Example command line usage: 'python scripts/edit_known_issues.py --instruction append --source-id UKESM1
+Example command line usage: 'python scripts/edit_known_issues.py --instruction append --model UKESM1
 --experiment-id 1pctCO2 --variant-label "*" --variable atmos/tas_tavg-h2m-hxy-u@day --comment "Garbled data"'. Command
 line usage is intended for CDDS team members only.
 
@@ -52,8 +52,8 @@ def arg_parser() -> argparse.Namespace:
 
     parser.add_argument("--instruction", choices=("append", "remove"),
                         help="Append or remove the variable from the known issues.")
-    parser.add_argument("--source-id", help="The source id.")
-    parser.add_argument("--experiment-id", help=("The experiment id. To append to ALL experiment IDs, input '*' upon "
+    parser.add_argument("--model", help="The model ID.")
+    parser.add_argument("--experiment-id", help=("The experiment ID. To append to ALL experiment IDs, input '*' upon "
                                                  "triggering the script."))
     parser.add_argument("--variant-label", help=("The variant_label. To append to ALL variant labels, input '*' upon "
                                                  "triggering the script."))
@@ -64,9 +64,9 @@ def arg_parser() -> argparse.Namespace:
         return None
 
     args = parser.parse_args()
-    required = ("instruction", "source_id", "experiment_id", "variant_label", "variable", "comment")
+    required = ("instruction", "model", "experiment_id", "variant_label", "variable", "comment")
     if any(getattr(args, name) is None for name in required):
-        raise ValueError("Missing required arguments. Expected --instruction, --source-id, --experiment-id, "
+        raise ValueError("Missing required arguments. Expected --instruction, --model, --experiment-id, "
                          "--variant-label, --variable and --comment.")
 
     return args
