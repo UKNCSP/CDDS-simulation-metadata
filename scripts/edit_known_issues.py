@@ -248,7 +248,8 @@ def main():
             message = "No variables were appended as all requested variables are already known issues."
         else:
             message = "No variables were removed as none of the requested variables were found in the known issues."
-        raise RuntimeError(f"{message} No changes were saved. If this seems incorrect, please contact the CDDS team.")
+        raise RuntimeError(f"{message} No changes were saved. If this seems incorrect, please contact the CDDS team. "
+                           "Otherwise, please close this issue.")
 
     with open(KNOWN_ISSUES_DICT_FILE_LOCATION, "w") as outfile:
         json.dump(source_dict, outfile, indent=4)
