@@ -2,15 +2,19 @@
 # Please see LICENSE.md for license details.
 """Command line tool to append or remove an item to/from the known issues dictionary used for CMIP7 variables. The use
 of this tool can be requested by a user through filling out the issue form
-'.github/ISSUE_TEMPLATE/request_change_to_known_issues.yml'.
-
-Note that input is taken from the user during script execution to confirm if the selection is to be added or removed
-from the known issues dictionary.
+'.github/ISSUE_TEMPLATE/request_change_to_known_issues.yml'. It can also be triggered by the creation of a blank issue
+with a valid JSON formatted issue body by applying the label "update_known_issues_auto". These types of issues are
+opened, processed, validated, committed and closed automatically: triggered by a user on CDDS running the tool
+`cdds_remove_failed_variables -i <request.cfg>`.
 
 Example command line usage: 'python scripts/edit_known_issues.py --instruction append --source-id UKESM1
---experiment-id 1pctCO2 --variant-label "*" --variable atmos/tas_tavg-h2m-hxy-u@day --comment "Garbled data"'.
+--experiment-id 1pctCO2 --variant-label "*" --variable atmos/tas_tavg-h2m-hxy-u@day --comment "Garbled data"'. Command
+line usage is intended for CDDS team members only.
 
-Here, "*" is used as a wildcard indicator meaning all.
+IMPORTANT**: Variable names must be given in the correct format as shown above, otherwise they may not be recognised and
+may not be removed from variable lists as intended.
+
+Note: "*" may be used as a wildcard indicator meaning all.
 """
 
 import argparse
@@ -27,13 +31,24 @@ VALID_MODELS = ["UKCM2-0-LL", "UKCM2a-0-HH", "UKESM1-3-LL"]
 def arg_parser() -> argparse.Namespace:
     """Creates an argument parser to take user inputs from the command line.
 
+    Command line arguments are listed as optional. However, if one argument is given, all must be given to prevent
+    errors.
+
+    **Command line usage is intended for CDDS team use only.**
+
     Returns
     -------
     argparse.Namespace
         The argument parser to handle source file paths.
+
+    Raises
+    ------
+    ValueError
+        If some arguments are given but not all.
     """
-    parser = argparse.ArgumentParser(description=("This is a command line tool to append or remove an item from the "
-                                                  "known_issues.json file."))
+    parser = argparse.ArgumentParser(description=("A command line tool to append or remove variable(s) from the "
+                                                  "known_issues.json file. Command line use is intended for CDDS team"
+                                                  "members only."))
 
     parser.add_argument("--instruction", choices=("append", "remove"),
                         help="Append or remove the variable from the known issues.")
@@ -55,7 +70,7 @@ def arg_parser() -> argparse.Namespace:
 
 
 def get_valid_experiment_ids() -> list:
-    """ Returns a list of all valid experiment IDs from the data request information file in reference information.
+    """Returns a list of all valid experiment IDs from the data request information file in reference information.
 
     Returns
     -------
@@ -68,9 +83,9 @@ def get_valid_experiment_ids() -> list:
     return valid_experiment_ids
 
 
-def validate_input(model, experiment, variant, valid_experiments) -> None:
-    """Verifies the user input for source id, experiment id and variant label against a list of valid values or regular
-    expressions. If an exact match is not found then a closest match suggestion is given to the user.
+def validate_input(model: str, experiment: str, variant: str, valid_experiments: list) -> None:
+    """Verifies a single model, experiment id and variant label input combination against a list of valid values or
+    regular expressions. If an invalid entry is found, a ValueError is raised.
 
     Parameters
     ----------
@@ -99,7 +114,7 @@ def validate_input(model, experiment, variant, valid_experiments) -> None:
         raise ValueError(f"Invalid input value. Variant label '{variant}' does not follow the expected format.")
 
 
-def check_existance(source_dict: dict, model, experiment, variant, variable) -> bool:
+def check_existance(source_dict: dict, model: str, experiment: str, variant: str, variable: str) -> bool:
     """Checks if a single model, experiment, variant and variable combination already exists in the source dictionary.
     If it exists it returns True, otherwise False. This is used later to determine if the requested `append` or `remove`
     instruction is possible.
@@ -115,7 +130,7 @@ def check_existance(source_dict: dict, model, experiment, variant, variable) -> 
     variant: str
         The variant label.
     variable: str
-        The variable name.
+        The variable name in the format `<realm>/<variable_id>_<branding>@<freq>`.
 
     Returns
     -------
@@ -129,8 +144,9 @@ def check_existance(source_dict: dict, model, experiment, variant, variable) -> 
     return False
 
 
-def append_to_issues_dict(source_dict: dict, model, experiment, variant, variable, comment) -> dict:
-    """Adds the new entry to the issues dictionary.
+def append_to_issues_dict(
+        source_dict: dict, model: str, experiment: str, variant: str, variable: str, comment: str) -> dict:
+    """Adds a single new entry to the issues dictionary.
 
     Parameters
     ----------
@@ -166,7 +182,7 @@ def append_to_issues_dict(source_dict: dict, model, experiment, variant, variabl
 
 
 def remove_from_issues_dict(source_dict: dict, model, experiment, variant, variable) -> dict:
-    """Deletes the input entry from the known issues JSON.
+    """Deletes a single existing entry from the known issues JSON.
 
     Parameters
     ----------
