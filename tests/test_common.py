@@ -103,7 +103,7 @@ class TestGetLatestCDDSRelease(unittest.TestCase):
 
         return self
 
-    def test_get_latest_cdds_release_success(self):
+    def test_success(self):
         with patch("scripts.common.requests.get") as mock_get:
             mock_get.return_value.json.return_value = self.mock_response
             result = get_latest_cdds_release()
@@ -111,19 +111,7 @@ class TestGetLatestCDDSRelease(unittest.TestCase):
             self.assertEqual(result, self.expected_version)
             mock_get.assert_called_once()
 
-    def test_get_latest_cdds_release_retry_success_second_attempt(self):
-        with patch("scripts.common.requests.get") as mock_get:
-            with patch("scripts.common.time.sleep") as mock_sleep:
-                # First call fails, second call succeeds
-                response = MagicMock()
-                response.json.return_value = self.mock_response
-                mock_get.side_effect = [requests.Timeout("Connection timeout"), response]
-                result = get_latest_cdds_release()
-
-                self.assertEqual(mock_get.call_count, 2)  # Retry twice
-                mock_sleep.assert_called_once_with(1)  # First retry waits 1 second
-
-    def test_get_latest_cdds_release_retry_success_third_attempt(self):
+    def test_retry_success_third_attempt(self):
         with patch("scripts.common.requests.get") as mock_get:
             with patch("scripts.common.time.sleep") as mock_sleep:
                 # First two calls fail, third call succeeds
@@ -138,12 +126,35 @@ class TestGetLatestCDDSRelease(unittest.TestCase):
                 self.assertEqual(sleep_calls[0][0][0], 1)  # First sleep: 1 second
                 self.assertEqual(sleep_calls[1][0][0], 2)  # Second sleep: 2 seconds
 
-    def test_get_latest_cdds_release_failure(self):
+    def test_failure(self):
         with patch("scripts.common.requests.get") as mock_get:
             with patch("scripts.common.time.sleep") as mock_sleep:
                 mock_get.side_effect = requests.Timeout("Connection timeout")
                 with self.assertRaisesRegex(RuntimeError, "Failed to get latest CDDS release"):
                     get_latest_cdds_release()
+
+    def test_failure_403(self):
+        with patch("scripts.common.requests.get") as mock_get:
+            response = MagicMock()
+            response.status_code = 403
+            response.headers = {}
+            response.raise_for_status.side_effect = requests.exceptions.HTTPError(response=response)
+            mock_get.return_value = response
+            with self.assertRaises(RuntimeError):
+                get_latest_cdds_release()
+
+    def test_retry_exceeds_maximum(self):
+        response = requests.Response()
+        response.status_code = 403
+        response.headers["Retry-After"] = "21"
+
+        with patch("scripts.common.requests.get", return_value=response) as mock_get:
+            with patch("scripts.common.time.sleep") as mock_sleep:
+                with self.assertRaisesRegex(RuntimeError, "exceeds the 20s maximum"):
+                    get_latest_cdds_release()
+
+        mock_get.assert_called_once()
+        mock_sleep.assert_not_called()
 
 
 if __name__ == '__main__':
