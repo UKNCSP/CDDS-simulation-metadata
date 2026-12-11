@@ -140,11 +140,9 @@ def check_existance(source_dict: dict, model: str, experiment: str, variant: str
     bool:
         Returns True if the entry exists, otherwise False.
     """
-    matches = source_dict.get(model, {}).get(experiment, {}).get(variant, {}).get(variable, {})
-    if matches:
-        return True
+    variables = source_dict.get(model, {}).get(experiment, {}).get(variant, {})
 
-    return False
+    return variable in variables
 
 
 def append_to_issues_dict(
