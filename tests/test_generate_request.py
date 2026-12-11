@@ -271,14 +271,14 @@ class TestWriteRequest(unittest.TestCase):
         self.config = configparser.ConfigParser()
         self.config["data"] = {"mass_ensemble_member": "", "model_workflow_id": "u-ab123"}
         self.request = {"common": {"package": "round-1"}, "metadata": {"experiment_id": "1pctCO2"}}
+        self.release = "v4.0.8"
 
         return self
 
     def test_write_request_crum(self):
         mocked_open = mock_open()
-        with (patch("scripts.generate_request.get_latest_cdds_release", return_value="v4.0.8"),
-              patch("builtins.open", mocked_open)):
-            filename = write_request("mo", self.config["data"], self.request, [])
+        with patch("builtins.open", mocked_open):
+            filename = write_request("mo", self.config["data"], self.request, [], self.release)
 
         # Confirm that the expected filename is returned.
         self.assertEqual(filename, "mo_request_u-ab123_round-1.cfg")
@@ -290,9 +290,8 @@ class TestWriteRequest(unittest.TestCase):
     def test_write_request_ens(self):
         self.config["data"]["mass_ensemble_member"] = "an-id"
         mocked_open = mock_open()
-        with (patch("scripts.generate_request.get_latest_cdds_release", return_value="v4.0.8"),
-                patch("builtins.open", mocked_open)):
-            filename = write_request("mo", self.config["data"], self.request, [])
+        with patch("builtins.open", mocked_open):
+            filename = write_request("mo", self.config["data"], self.request, [], self.release)
 
         # Confirm that the expected filename is returned.
         self.assertEqual(filename, "mo_request_u-ab123_an-id_round-1.cfg")

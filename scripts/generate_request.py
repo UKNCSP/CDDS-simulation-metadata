@@ -245,7 +245,6 @@ def write_request(filename_prefix, data: SectionProxy, request: dict, errors: li
     str
         The request filename.
     """
-    release = get_latest_cdds_release()
     ensemble_id = data['mass_ensemble_member']
     workflow_id = data['model_workflow_id']
     package = request['common']['package']
