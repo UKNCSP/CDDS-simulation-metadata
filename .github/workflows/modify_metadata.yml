@@ -106,8 +106,8 @@ jobs:
             --body "Request to update existing metadata configuration file from issue form:
                     -----------------------------------------------------
                     User: ${{ github.actor }} 
-                    Issue title: ${{ github.event.issue.title }}
-                    Issue ID: ${{ github.event.issue.number }}
+                    Issue title: $ISSUE_TITLE
+                    Issue ID: $NUMBER
                     Filename: ${{ steps.modify-file.outputs.filename }}"  \
             --assignee mo-laurenboon \
             --base main \
@@ -116,6 +116,7 @@ jobs:
           gh issue comment "$NUMBER" --body "$BODY"
         env: 
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           NUMBER: ${{ github.event.issue.number }}
           BODY: >
             ${{ steps.modify-file.outputs.warnings }}.
