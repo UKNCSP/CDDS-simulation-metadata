@@ -2,12 +2,13 @@
 # Please see LICENSE.md for license details.
 
 import metomi.isodatetime.parsers as parse
+import glob
 
 from configparser import ConfigParser
 from metomi.isodatetime.exceptions import ISO8601SyntaxError, IsodatetimeError
 from metomi.isodatetime.data import Calendar
 
-from constants import REQUIRED, PARENT_REQUIRED, DATETIME_FIELDS, REGEX_DICT, CMOR_CV_JSON
+from constants import REQUIRED, PARENT_REQUIRED, DATETIME_FIELDS, REGEX_DICT, CMOR_CV_JSON, WORKFLOW_METADATA_DIR
 
 
 class Validate:
@@ -78,6 +79,28 @@ class Validate:
             self.errors["missing_parent_field"] = missing_parent_fields
         if unexpected_parent_fields:
             self.errors["unexpected_parent_field"] = unexpected_parent_fields
+
+    def check_parent_exists(self):
+        exists = False
+
+        parent_model = self.metadata_info["metadata"].get("parent_model_id")
+        parent_experiment = self.metadata_info["metadata"].get("parent_experiment_id")
+        parent_variant = self.metadata_info["metadata"].get("parent_variant_label")
+
+        existing_metadata = glob.glob(f"{WORKFLOW_METADATA_DIR}/*.cfg")
+        for file in existing_metadata:
+            config = ConfigParser()
+            config.read(file)
+
+            model_id = config.get("metadata", "model_id")
+            experiment_id = config.get("metadata", "experiment_id")
+            variant_label = config.get("metadata", "variant_label")
+
+            if model_id == parent_model and experiment_id == parent_experiment and variant_label == parent_variant:
+                exists = True
+
+        if not exists:
+            self.errors["missing_parent"] = "The parent workflow has not been registered."
 
     def check_mass_data_class_attributes(self):
         """Checks that attributes related to mass_data_class are present as expected. If mass_data_class is 'crum' no
@@ -275,6 +298,8 @@ class Validate:
         """Wrapper function to handle all validation tasks."""
         Validate.check_for_missing_inputs(self)
         Validate.check_parent_fields(self)
+        if self.metadata_info["metadata"].get("branch_method") == "standard":
+            Validate.check_parent_exists(self)
         Validate.check_datetime_fields(self)
         Validate.check_start_end_logic(self)
         Validate.check_fixed_fields(self)
