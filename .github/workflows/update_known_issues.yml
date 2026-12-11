@@ -80,7 +80,7 @@ jobs:
             --body "Request to update known issues dictionary from issue form:
                     -----------------------------------------------------
                     User: ${{ github.actor }} 
-                    Issue title: ${{ github.event.issue.title }}
+                    Issue title: $ISSUE_TITLE
                     Issue ID: ${{ github.event.issue.number }}
                     Filename: ${{ steps.modify-file.outputs.filename }}"  \
             --assignee mo-laurenboon \
@@ -88,7 +88,8 @@ jobs:
             --head $(git rev-parse --abbrev-ref HEAD)
 
           gh issue comment "$NUMBER" --body "$BODY"
-        env: 
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ github.event.issue.number }}
           BODY: >
