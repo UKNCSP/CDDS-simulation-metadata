@@ -25,7 +25,7 @@ import re
 from common import read_json, get_issue
 from constants import DR_FILE_LOCATION, KNOWN_ISSUES_DICT_FILE_LOCATION
 
-VALID_MODELS = ["UKCM2-0-LL", "UKCM2a-0-HH", "UKESM1-3-LL"]
+VALID_MODELS = ["UKCM2-0-LL", "UKCM2a-0-HH", "UKESM1-3-LL", "HadGEM3-GC31-MM"]
 
 
 def arg_parser() -> argparse.Namespace:
