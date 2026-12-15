@@ -28,7 +28,7 @@ body:
     id: ensemble_member_id
     attributes:
       label: MASS Ensemble Member ID
-      description: If using the `ens` data class, provide the MASSensemble member ID. Otherwise, please leave blank.
+      description: If using the `ens` data class, provide the MASS ensemble member ID. Otherwise, please leave blank.
 
   - type: dropdown
     id: request_type
