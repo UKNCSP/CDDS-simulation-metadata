@@ -91,6 +91,13 @@ class TestValidate(unittest.TestCase):
         self.validator.check_parent_fields()
         self.assertEqual(self.validator.errors["unexpected_parent_field"], ["unexpected field: parent_mip"])
 
+    def test_parent_exists(self):
+        self.validator.errors.clear()
+        with patch("scripts.validate_metadata.glob.glob", return_value=[]):
+            self.validator.check_parent_exists()
+
+        self.assertEqual(self.validator.errors["missing_parent"], "The parent workflow has not been registered.")
+
     def test_check_mass_data_class(self):
         self.validator.errors.clear()
         self.validator.check_mass_data_class_attributes()
