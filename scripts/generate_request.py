@@ -338,7 +338,7 @@ def validate_time_override(
 
     try:
         parser = parse.TimePointParser()
-        normalised_str = str(parser.parse(datetime)).replace("+01:00", "Z")  # Handles changes daylight saving hours
+        normalised_str = str(parser.parse(override)).replace("+01:00", "Z")  # Handles changes daylight saving hours
     except (IsodatetimeError, ISO8601SyntaxError):
         raise RuntimeError(f"Invalid datetime format for overriding {key} '{override}'.")
 

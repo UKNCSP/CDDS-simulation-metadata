@@ -8,8 +8,10 @@ from pathlib import Path
 from datetime import datetime
 from unittest.mock import mock_open, patch
 
-from scripts.generate_request import (process_issue_form, identify_mip_convert_plugin, update_request, REQUEST_TEMPLATE,
-                                      validate_request, write_request)
+from scripts.generate_request import (REQUEST_TEMPLATE, process_issue_form, identify_mip_convert_plugin, update_request,
+                                      construct_variable_list_path, manage_inventory_check, override_timerange,
+                                      validate_time_override, validate_request, write_request)
+from scripts.constants import DR_VERSION
 
 
 class TestProcessIssueForm(unittest.TestCase):
@@ -167,6 +169,73 @@ class TestUpdateRequest(unittest.TestCase):
                 'region': 'glb'}
         }
         self.assertEqual(result, expected, "Failed to update request from metadata config file.")
+
+    def test_construct_variable_list(self):
+        expected = f"variables/v{DR_VERSION}/a-bc123_1pctCO2_UKCM2-0-LL.txt"
+        self.assertEqual(construct_variable_list_path(self.config), expected,
+                         msg="Failed to construct variable list path")
+
+    def test_manage_inventory_check_jasmin(self):
+        issue_info = {"request_type": "JASMIN request", "inventory_check": "False"}
+        request = {'inventory': {'inventory_check': 'True'}}
+        updated_request = manage_inventory_check(issue_info, request)
+
+        self.assertEqual(updated_request.get('inventory').get('inventory_check'), 'False',
+                         msg="Failed to disable inventory check for a JASMIN request")
+
+    def test_manage_inventory_check_jasmin(self):
+        issue_info = {"request_type": "Standard Met Office Request", "inventory_check": "True"}
+        request = {'inventory': {'inventory_check': 'True'}}
+        updated_request = manage_inventory_check(issue_info, request)
+
+        self.assertEqual(updated_request.get('inventory').get('inventory_check'), 'True',
+                         msg="Failed to apply inventory check choice to a standard Met Office request")
+
+    def test_override_time_range(self):
+        request = {
+            'metadata': {'calendar': '360_day', 'base_date': '1850-01-01T00:00:00Z'},
+            'data': {'start_date': '1850-01-01T00:00:00Z', 'end_date': '2100-01-01T00:00:00Z'}
+        }
+        issue_info = {"start_date_override": "1900-01-01T00:00:00Z", "end_date_override": "2000-01-01T00:00:00Z"}
+        request = override_timerange(issue_info, request)
+
+        self.assertEqual(request['data']['start_date'], '1900-01-01T00:00:00Z')
+        self.assertEqual(request['data']['end_date'], '2000-01-01T00:00:00Z')
+
+    def test_validate_time_override_success(self):
+        calendar = '360_day'
+        override = "1900-01-01T00:00:00Z"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'start_date'
+
+        self.assertEqual(validate_time_override(calendar, override, registered_time_range, base_date, key), override,
+                         msg="Failed to validate time override")
+
+    def test_validate_time_override_invalid_format(self):
+        calendar = '360_day'
+        override = "1900-01-00"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'start_date'
+
+        with self.assertRaises(RuntimeError) as context:
+            validate_time_override(calendar, override, registered_time_range, base_date, key)
+        self.assertEqual(str(context.exception), f"Invalid datetime format for overriding {key} '{override}'.",
+                         msg="Failed to flag invalid datetime override format.")
+
+    def test_validate_time_override_beyond_registered_bounds(self):
+        calendar = '360_day'
+        override = "2150-01-01T00:00:00Z"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'end_date'
+
+        with self.assertRaises(RuntimeError) as context:
+            validate_time_override(calendar, override, registered_time_range, base_date, key)
+        expected_msg = (f"{key} must be within the registered time range "
+                        f"'{registered_time_range[0]} - {registered_time_range[1]}'")
+        self.assertEqual(str(context.exception), expected_msg, msg="Failed to flag out of bounds datetime override")
 
 
 class TestValidateRequest(unittest.TestCase):
