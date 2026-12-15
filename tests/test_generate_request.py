@@ -4,7 +4,9 @@
 import unittest
 import os
 import configparser
+from pathlib import Path
 from datetime import datetime
+from unittest.mock import mock_open, patch
 
 from scripts.generate_request import (process_issue_form, identify_mip_convert_plugin, update_request, REQUEST_TEMPLATE,
                                       validate_request, write_request)
@@ -264,8 +266,36 @@ class TestValidateRequest(unittest.TestCase):
         self.assertEqual(validate_request(self.request), expected_err_msg, "Failed to flag invalid parent info")
 
 
-# This is difficult to unit test since the function has multiple utilities including file creation, these should be
-# separated to make this more testable.
 class TestWriteRequest(unittest.TestCase):
-    def test_write_request(self):
-        pass
+    def setUp(self):
+        self.config = configparser.ConfigParser()
+        self.config["data"] = {"mass_ensemble_member": "", "model_workflow_id": "u-ab123"}
+        self.request = {"common": {"package": "round-1"}, "metadata": {"experiment_id": "1pctCO2"}}
+        self.release = "v4.0.8"
+
+        return self
+
+    def test_write_request_crum(self):
+        mocked_open = mock_open()
+        with patch("builtins.open", mocked_open):
+            filename = write_request("mo", self.config["data"], self.request, [], self.release)
+
+        # Confirm that the expected filename is returned.
+        self.assertEqual(filename, "mo_request_u-ab123_round-1.cfg")
+
+        # Confirm that the file was opened and written.
+        mocked_open.assert_called_once_with(Path("requests") / filename, "w")
+        self.assertTrue(mocked_open().write.called)
+
+    def test_write_request_ens(self):
+        self.config["data"]["mass_ensemble_member"] = "an-id"
+        mocked_open = mock_open()
+        with patch("builtins.open", mocked_open):
+            filename = write_request("mo", self.config["data"], self.request, [], self.release)
+
+        # Confirm that the expected filename is returned.
+        self.assertEqual(filename, "mo_request_u-ab123_an-id_round-1.cfg")
+
+        # Confirm that the file was opened and written.
+        mocked_open.assert_called_once_with(Path("requests") / filename, "w")
+        self.assertTrue(mocked_open().write.called)

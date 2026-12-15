@@ -90,7 +90,7 @@ def main() -> None:
     all_metadata_configs = list(WORKFLOW_METADATA_DIR.glob('*.cfg'))
     for file in all_metadata_configs:
         # Pull the workflow ID from the filename so that MetadataConfigTools knows which metadata file to read.
-        workflow_id = str(file).split("/")[-1].strip(".cfg")
+        workflow_id = str(file).split("/")[-1].replace(".cfg", "")
         metadata = MetadataConfigTools(workflow_id)
         metadata.read_config()
 
