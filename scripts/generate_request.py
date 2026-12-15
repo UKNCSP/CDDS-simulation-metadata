@@ -10,10 +10,13 @@ NOTE: This script relies on inputs given from '.github/ISSUE_TEMPLATE/generate_r
 import os
 import re
 import sys
+import metomi.isodatetime.parsers as parse
 
 from configparser import ConfigParser, SectionProxy
 from pathlib import Path
 from datetime import datetime
+from metomi.isodatetime.data import Calendar
+from metomi.isodatetime.exceptions import ISO8601SyntaxError, IsodatetimeError
 
 from constants import WORKFLOW_METADATA_DIR, MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION, FALSEY_ISSUE_FORM_VALUES
 from common import get_latest_cdds_release
@@ -170,6 +173,9 @@ def update_request(request: dict, config: ConfigParser, issue_info: dict) -> dic
     request["common"]["package"] = issue_info["package_name"]
     request["conversion"]["mip_convert_plugin"] = identify_mip_convert_plugin(config["metadata"])
 
+    if any(issue_info.get(key) not in FALSEY_ISSUE_FORM_VALUES for key in ("start_date_override", "end_date_override")):
+        request = override_timerange()
+
     return request
 
 
@@ -184,7 +190,7 @@ def populate_request(request: dict, config: ConfigParser) -> dict:
         The full workflow metadata configuration file.
 
     Returns
-    -------
+    -------from metomi.isodatetime.data import Calendar
     dict
         The updated request.
     """
@@ -262,6 +268,88 @@ def construct_workflow_basename(config: ConfigParser, issue_info: dict) -> str:
     package = issue_info["package_name"]
 
     return f'{model_id}_{experiment_id}_{variant_label}_{package}'
+
+
+def override_timerange(issue_info: dict, request: dict) -> dict:
+    """Overrides start and end dates if specified.
+
+    Parameters
+    ----------
+    issue_info: dict
+        The issue form content.
+    request: dict
+        The request being updated.
+
+    Returns
+    -------
+    dict
+        The updated request.
+    """
+    calendar = request["metadata"]["calendar"]
+    start_date_override = issue_info.get("start_date_override")
+    end_date_override = issue_info.get("end_date_override")
+    registered_time_range = (request["data"]["start_date"], request["data"]["end_date"])
+    base_date = request["metadata"]["base_date"]
+
+    if start_date_override not in FALSEY_ISSUE_FORM_VALUES:
+        normalised_start_date_override = validate_time_override(calendar, start_date_override, registered_time_range,
+                                                                base_date, "start_date")
+        request["data"]["start_date"] = normalised_start_date_override
+
+    if end_date_override not in FALSEY_ISSUE_FORM_VALUES:
+        normalised_end_date_override = validate_time_override(calendar, end_date_override, registered_time_range,
+                                                              base_date, "end_date")
+        request["data"]["end_date"] = normalised_end_date_override
+
+    return request
+
+
+def validate_time_override(
+        calendar_type: str, override: str, registered_time_range: str, base_date: str, key: str) -> str:
+    """Validates and normalises the time override.
+
+    Parameters
+    ----------
+    calendar_type: str
+        The calendar type, e.g., 360_day or gregorian.
+    override: str
+        The override date.
+    registered_time_range: str
+        The registered start and end dates.
+    base_date: str
+        The base date.
+    key: str
+        The key being validated e.g. start_date or end_date
+
+    Returns
+    -------
+    str
+        The normalised date string.
+
+    Raises
+    ------
+    RuntimeError
+        If the override is invalid. e.g. it is of an invalid format all falls outside of the registered range.
+    """
+    if calendar_type == "360_day":
+        Calendar.default().set_mode(calendar_type)
+    elif calendar_type == "proleptic_gregorian":
+        Calendar.default().set_mode("gregorian")
+
+    try:
+        parser = parse.TimePointParser()
+        normalised_str = str(parser.parse(datetime)).replace("+01:00", "Z")  # Handles changes daylight saving hours
+    except (IsodatetimeError, ISO8601SyntaxError):
+        raise RuntimeError(f"Invalid datetime format for overriding {key} '{override}'.")
+
+    parser = parse.TimePointParser()
+    registered_start, registered_end = registered_time_range
+    if parser.parse(override) < parser.parse(base_date):
+        raise RuntimeError(f"{key} cannot be earlier than the base date: '{base_date}'")
+    if parser.parse(override) < parser.parse(registered_start) or parser.parse(override) > parser.parse(registered_end):
+        raise RuntimeError(f"{key} must be within the registered time range '{registered_start} - {registered_end}'")
+
+    return normalised_str
 
 
 def validate_request(request: dict) -> list:
@@ -350,8 +438,6 @@ def generate_request_config() -> None:
     workflow_id = issue_info.get('model_workflow_id')
     ens_id = issue_info.get('ensemble_member_id')
     req_type = issue_info.get('request_type')
-    start_date_override = issue_info.get('start_date_override')
-    end_date_override = issue_info.get('end_date_override')
     request = REQUEST_TEMPLATE
 
     # If the user needs a JASMIN request, an additional field is needed to identify their JASMIN account (to be updated
