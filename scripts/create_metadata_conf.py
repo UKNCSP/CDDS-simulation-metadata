@@ -181,16 +181,12 @@ def main() -> None:
             gh.write(f"warnings<<{delimiter}\n")
             gh.write(f"{warnings}\n")
             gh.write(f"{delimiter}\n")
-            gh.write(f"filename<<{delimiter}\n")
-            gh.write(f"{output_file}\n")
-            gh.write(f"{delimiter}\n")
+
+    with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
+        gh.write(f"filename={output_file}\n")
 
     if not errors:
         print("Validating issue form inputs...  SUCCESSFUL")  # Printed to the action logs for debugging
-
-        # Note the output filename to be provided to the user in the issue comments by the GitHub Actions bot.
-        with open(os.environ["GITHUB_OUTPUT"], "a") as gh:
-            gh.write(f"filename={output_file}")
 
         format_cfg_file(output_file, organised_metadata)
         print(f"Saving metadata file as {output_file}...  SUCCESSFUL")  # Printed to the action logs for debugging
@@ -209,7 +205,6 @@ def main() -> None:
             gh.write(f"errors<<{delimiter}\n")
             gh.write(f"{errors_msg}\n")
             gh.write(f"{delimiter}\n")
-            gh.write(f"filename={output_file}")
 
         sys.exit(1)
 
