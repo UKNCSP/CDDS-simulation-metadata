@@ -101,10 +101,12 @@ class TestUpdateRequest(unittest.TestCase):
             'inventory_check': 'True'
         }
 
+        self.errors = []
+
         return self
 
     def test_update_request(self):
-        result = update_request(REQUEST_TEMPLATE, self.config, self.issue_info, [])
+        result = update_request(REQUEST_TEMPLATE, self.config, self.issue_info, self.errors)
         expected = {
             'metadata': {
                 'base_date': '1850-01-01T00:00:00Z',
@@ -197,7 +199,7 @@ class TestUpdateRequest(unittest.TestCase):
             'data': {'start_date': '1850-01-01T00:00:00Z', 'end_date': '2100-01-01T00:00:00Z'}
         }
         issue_info = {"start_date_override": "1900-01-01T00:00:00Z", "end_date_override": "2000-01-01T00:00:00Z"}
-        request = override_timerange(issue_info, request, [])
+        request = override_timerange(issue_info, request, self.errors)
 
         self.assertEqual(request['data']['start_date'], '1900-01-01T00:00:00Z')
         self.assertEqual(request['data']['end_date'], '2000-01-01T00:00:00Z')
@@ -208,11 +210,10 @@ class TestUpdateRequest(unittest.TestCase):
         registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
         base_date = '1850-01-01T00:00:00Z'
         key = 'start_date'
-        errors = []
 
-        result = validate_time_override(calendar, override, registered_time_range, base_date, key, errors)
+        result = validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
         self.assertEqual(result, override, msg="Failed to validate time override")
-        self.assertEqual(errors, [], msg="Unexpected errors identified when validating time override")
+        self.assertEqual(self.errors, [], msg="Unexpected errors identified when validating time override")
 
     def test_validate_time_override_invalid_format(self):
         calendar = '360_day'
@@ -220,10 +221,9 @@ class TestUpdateRequest(unittest.TestCase):
         registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
         base_date = '1850-01-01T00:00:00Z'
         key = 'start_date'
-        errors = []
 
-        validate_time_override(calendar, override, registered_time_range, base_date, key, errors)
-        self.assertEqual(errors, [f"Invalid datetime format for overriding {key} '{override}'."],
+        validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
+        self.assertEqual(self.errors, [f"Invalid datetime format for overriding {key} '{override}'."],
                          msg="Failed to flag invalid datetime override format.")
 
     def test_validate_time_override_beyond_registered_bounds(self):
@@ -232,12 +232,11 @@ class TestUpdateRequest(unittest.TestCase):
         registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
         base_date = '1850-01-01T00:00:00Z'
         key = 'end_date'
-        errors = []
 
-        validate_time_override(calendar, override, registered_time_range, base_date, key, errors)
+        validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
         expected_msg = (f"{key} must be within the registered time range "
                         f"'{registered_time_range[0]} - {registered_time_range[1]}'")
-        self.assertEqual(errors, [expected_msg], msg="Failed to flag out of bounds datetime override")
+        self.assertEqual(self.errors, [expected_msg], msg="Failed to flag out of bounds datetime override")
 
 
 class TestValidateRequest(unittest.TestCase):
@@ -305,12 +304,13 @@ class TestValidateRequest(unittest.TestCase):
                 'drs_specs': 'MIP-DRS7',
                 'region': 'glb'}
         }
+        self.errors = []
+
         return self
 
     def test_validate_request_success(self):
-        errors = []
-        validate_request(self.request, errors)
-        self.assertEqual(errors, [], msg="Incorrectly flagged valid request as invalid")
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, [], msg="Incorrectly flagged valid request as invalid")
 
     def test_validate_request_experiment_failure(self):
         # Tests for invalid institution, license and experiment id.
@@ -327,10 +327,10 @@ class TestValidateRequest(unittest.TestCase):
     def test_validate_request_mip_failure(self):
         # Tests for invalid mip on a no parent branching method
         self.request["metadata"]["mip"] = "foo"
-        errors = []
-        validate_request(self.request, errors)
         expected_err_msg = "mip does not match one of the expected values given in the cvs"
-        self.assertEqual(errors, [expected_err_msg], msg="Failed to flag invalid mip")
+
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, [expected_err_msg], msg="Failed to flag invalid mip")
 
     def test_validate_request_no_parent_failure(self):
         # Tests for invalid parent branching information
@@ -338,9 +338,9 @@ class TestValidateRequest(unittest.TestCase):
         self.request["metadata"]["parent_mip"] = "bar"
         expected_err_msg = ["parent experiment id does not match one of the expected values given in the cvs",
                             "parent mip does not match one of the expected values given in the cvs"]
-        errors = []
-        validate_request(self.request, errors)
-        self.assertEqual(errors, expected_err_msg, "Failed to flag invalid parent info")
+
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, expected_err_msg, "Failed to flag invalid parent info")
 
 
 class TestWriteRequest(unittest.TestCase):
