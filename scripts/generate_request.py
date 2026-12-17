@@ -10,10 +10,13 @@ NOTE: This script relies on inputs given from '.github/ISSUE_TEMPLATE/generate_r
 import os
 import re
 import sys
+import metomi.isodatetime.parsers as parse
 
 from configparser import ConfigParser, SectionProxy
 from pathlib import Path
 from datetime import datetime
+from metomi.isodatetime.data import Calendar
+from metomi.isodatetime.exceptions import ISO8601SyntaxError, IsodatetimeError
 
 from constants import WORKFLOW_METADATA_DIR, MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION, FALSEY_ISSUE_FORM_VALUES
 from common import get_latest_cdds_release
@@ -142,7 +145,7 @@ def identify_mip_convert_plugin(metadata: SectionProxy) -> str:
         raise RuntimeError(f"Unable to map model {model} to a valid plugin")
 
 
-def update_request(request: dict, config: ConfigParser, issue_info: dict) -> dict:
+def update_request(request: dict, config: ConfigParser, issue_info: dict, errors: list) -> dict:
     """Blanket updates the request template with the information given in the configuration file.
 
     Parameters
@@ -153,11 +156,45 @@ def update_request(request: dict, config: ConfigParser, issue_info: dict) -> dic
         The full workflow metadata configuration file.
     issue_info: dict
          The issue body as a dictionary.
+    errors: list
+        The list of errors.
 
     Returns
     -------
     dict
         The fully populated request template.
+    """
+    request = populate_request(request, config)
+    if request["metadata"]["calendar"] == "gregorian":
+        request["metadata"]["calendar"] = "proleptic_gregorian"
+    request["data"]["variable_list_file"] = f"<UPDATE_WITH_PATH>/{construct_variable_list_path(config)}"
+    request["data"]["streams"] = issue_info["streams"].replace(",", "")
+    request = manage_inventory_check(issue_info, request)
+
+    request["common"]["workflow_basename"] = construct_workflow_basename(config, issue_info)
+    request["common"]["package"] = issue_info["package_name"]
+    request["conversion"]["mip_convert_plugin"] = identify_mip_convert_plugin(config["metadata"])
+
+    if any(issue_info.get(key) not in FALSEY_ISSUE_FORM_VALUES for key in ("start_date_override", "end_date_override")):
+        request = override_timerange(issue_info, request, errors)
+
+    return request
+
+
+def populate_request(request: dict, config: ConfigParser) -> dict:
+    """Populates request using the metadata in the configuration file.
+
+    Parameters
+    ----------
+    request: dict
+        The request template fields and values as a dictionary.
+    config: ConfigParser
+        The full workflow metadata configuration file.
+
+    Returns
+    -------from metomi.isodatetime.data import Calendar
+    dict
+        The updated request.
     """
     sections = ["metadata", "data", "misc"]
 
@@ -166,64 +203,191 @@ def update_request(request: dict, config: ConfigParser, issue_info: dict) -> dic
             if key in config[section]:
                 request[section][key] = config[section][key]
 
-    if request["metadata"]["calendar"] == "gregorian":
-        request["metadata"]["calendar"] = "proleptic_gregorian"
+    return request
 
-    var_file = (f'{VARIABLE_LIST_DIR}/{config["data"]["model_workflow_id"]}_{config["metadata"]["experiment_id"]}'
-                f'_{config["metadata"]["model_id"]}.txt')
-    request["data"]["variable_list_file"] = f"<UPDATE_WITH_PATH>/{var_file}"
-    request["data"]["streams"] = issue_info["streams"].replace(",", "")
 
+def construct_variable_list_path(config: ConfigParser) -> str:
+    """Constructs the variable list path.
+
+    Parameters
+    ----------
+    config: ConfigParser
+        The full workflow metadata configuration file.
+
+    Returns
+    -------
+    str
+        The template path to the variable list file.
+    """
+    workflow_id = config["data"]["model_workflow_id"]
+    experiment_id = config["metadata"]["experiment_id"]
+    model_id = config["metadata"]["model_id"]
+
+    return f'{VARIABLE_LIST_DIR}/{workflow_id}_{experiment_id}_{model_id}.txt'
+
+
+def manage_inventory_check(issue_info: dict, request: dict) -> dict:
+    """Manages inventory check status based on request type and issue form content.
+
+    Parameters
+    ----------
+    issue_info: dict
+        The issue form content.
+    request: dict
+        The request being populated.
+
+    Returns
+    -------
+    dict
+        The updated request.
+    """
     if issue_info["request_type"] == "JASMIN Request":
         request["inventory"]["inventory_check"] = "False\n# Inventory is not currently supported for JASMIN"
     else:
         request["inventory"]["inventory_check"] = issue_info["inventory_check"]
 
-    basename = (f'{config["metadata"]["model_id"]}_{config["metadata"]["experiment_id"]}'
-                    f'_{config["metadata"]["variant_label"]}_{issue_info["package_name"]}')
-    request["common"]["workflow_basename"] = basename
-    request["common"]["package"] = issue_info["package_name"]
+    return request
 
-    request["conversion"]["mip_convert_plugin"] = identify_mip_convert_plugin(config["metadata"])
+
+def construct_workflow_basename(config: ConfigParser, issue_info: dict) -> str:
+    """Constructs the workflow basename.
+
+    Parameters
+    ----------
+    config: ConfigParser
+        The full workflow metadata configuration file.
+    issue_info: dict
+        The issue form content.
+
+    Returns
+    -------
+    str
+        The workflow basename.
+    """
+    model_id = config["metadata"]["model_id"]
+    experiment_id = config["metadata"]["experiment_id"]
+    variant_label = config["metadata"]["variant_label"]
+    package = issue_info["package_name"]
+
+    return f'{model_id}_{experiment_id}_{variant_label}_{package}'
+
+
+def override_timerange(issue_info: dict, request: dict, errors: list) -> dict:
+    """Overrides start and end dates if specified.
+
+    Parameters
+    ----------
+    issue_info: dict
+        The issue form content.
+    request: dict
+        The request being updated.
+    errors: list
+        The list of errors.
+
+    Returns
+    -------
+    dict
+        The updated request.
+    """
+    calendar = request["metadata"]["calendar"]
+    start_date_override = issue_info.get("start_date_override")
+    end_date_override = issue_info.get("end_date_override")
+    registered_time_range = (request["data"]["start_date"], request["data"]["end_date"])
+    base_date = request["metadata"]["base_date"]
+
+    if start_date_override not in FALSEY_ISSUE_FORM_VALUES:
+        normalised_start_date_override = validate_time_override(calendar, start_date_override, registered_time_range,
+                                                                base_date, "start_date", errors)
+        request["data"]["start_date"] = normalised_start_date_override
+
+    if end_date_override not in FALSEY_ISSUE_FORM_VALUES:
+        normalised_end_date_override = validate_time_override(calendar, end_date_override, registered_time_range,
+                                                              base_date, "end_date", errors)
+        request["data"]["end_date"] = normalised_end_date_override
 
     return request
 
 
-def validate_request(request: dict) -> list:
+def validate_time_override(
+        calendar_type: str, override: str, registered_time_range: str, base_date: str, key: str, errors: list) -> str:
+    """Validates and normalises the time override.
+
+    Parameters
+    ----------
+    calendar_type: str
+        The calendar type, e.g., 360_day or gregorian.
+    override: str
+        The override date.
+    registered_time_range: str
+        The registered start and end dates.
+    base_date: str
+        The base date.
+    key: str
+        The key being validated e.g. start_date or end_date
+    errors: list
+        A list to append any validation errors to.
+
+    Returns
+    -------
+    str
+        The normalised date string.
+
+    Raises
+    ------
+    RuntimeError
+        If the override is invalid. e.g. it is of an invalid format all falls outside of the registered range.
+    """
+    normalised_override = override
+    if calendar_type == "360_day":
+        Calendar.default().set_mode(calendar_type)
+    elif calendar_type == "proleptic_gregorian":
+        Calendar.default().set_mode("gregorian")
+
+    try:
+        parser = parse.TimePointParser()
+        normalised_override = str(parser.parse(override)).replace("+01:00", "Z")  # Handles daylight saving hours
+
+        registered_start, registered_end = registered_time_range
+        if parser.parse(normalised_override) < parser.parse(base_date):
+            errors.append(f"{key} cannot be earlier than the base date: '{base_date}'")
+        if (parser.parse(normalised_override) < parser.parse(registered_start) or
+            parser.parse(normalised_override) > parser.parse(registered_end)):
+            errors.append(f"{key} must be within the registered time range '{registered_start} - {registered_end}'")
+
+    except (IsodatetimeError, ISO8601SyntaxError):
+        errors.append(f"Invalid datetime format for overriding {key} '{override}'.")
+
+    return normalised_override
+
+
+def validate_request(request: dict, errors: list) -> None:
     """Validates the request file content against the cmor CMIP7 cvs.
 
     Parameters
     ----------
     request: dict
-        request: dict
         The fully populated request template fields and values as a dictionary.
-
-    Returns
-    -------
-    list
-        A list containing any validation errors
+    errors: list
+        A list to append any validation errors to.
     """
     cv = CMOR_CV_JSON
-    cv_errors = []
 
     if request["metadata"]["institution_id"] not in cv["CV"]["institution_id"]:
-        cv_errors.append(f"institution_id could not be found in the cvs")
+        errors.append(f"institution_id could not be found in the cvs")
     if request["metadata"]["license"] not in cv["CV"]["license"]["license_id"]:
-        cv_errors.append(f"license does not match one of the expected values given in the cvs")
+        errors.append(f"license does not match one of the expected values given in the cvs")
     if request["metadata"]["experiment_id"] not in cv["CV"]["experiment_id"]:
-        cv_errors.append(f"experiment id could not be found in the cvs")
-        raise RuntimeError(f"Unable to locate experiment id against cvs, unable to continue validation:\n{cv_errors}")
+        errors.append(f"experiment id could not be found in the cvs")
+        raise RuntimeError(f"Unable to locate experiment id against cvs, unable to continue validation:\n{errors}")
 
     experiment_cv_info = cv["CV"]["experiment_id"][request["metadata"]["experiment_id"]]
     if request["metadata"]["mip"] not in experiment_cv_info["activity_id"]:
-        cv_errors.append(f"mip does not match one of the expected values given in the cvs")
+        errors.append(f"mip does not match one of the expected values given in the cvs")
     if request["metadata"]["branch_method"] == "standard":
         if request["metadata"]["parent_experiment_id"] not in experiment_cv_info["parent_experiment_id"]:
-            cv_errors.append(f"parent experiment id does not match one of the expected values given in the cvs")
+            errors.append(f"parent experiment id does not match one of the expected values given in the cvs")
         if request["metadata"]["parent_mip"] not in experiment_cv_info["parent_activity_id"]:
-            cv_errors.append(f"parent mip does not match one of the expected values given in the cvs")
-
-    return cv_errors
+            errors.append(f"parent mip does not match one of the expected values given in the cvs")
 
 
 def write_request(filename_prefix, data: SectionProxy, request: dict, errors: list, release: str) -> str:
@@ -271,6 +435,7 @@ def write_request(filename_prefix, data: SectionProxy, request: dict, errors: li
 
 def generate_request_config() -> None:
     """Generates a functional request file using the information given in the workflow metadata issue form."""
+    errors = []
     issue_info = process_issue_form()
     workflow_id = issue_info.get('model_workflow_id')
     ens_id = issue_info.get('ensemble_member_id')
@@ -301,8 +466,8 @@ def generate_request_config() -> None:
     config.read(cfg_file)
 
     # Populate the request template with values from the workflow metadata config file and re validate where possible.
-    update_request(request, config, issue_info)
-    errors = validate_request(request)
+    update_request(request, config, issue_info, errors)
+    validate_request(request, errors)
     try:
         release = get_latest_cdds_release()
     except RuntimeError as context:

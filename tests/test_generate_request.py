@@ -8,8 +8,10 @@ from pathlib import Path
 from datetime import datetime
 from unittest.mock import mock_open, patch
 
-from scripts.generate_request import (process_issue_form, identify_mip_convert_plugin, update_request, REQUEST_TEMPLATE,
-                                      validate_request, write_request)
+from scripts.generate_request import (REQUEST_TEMPLATE, process_issue_form, identify_mip_convert_plugin, update_request,
+                                      construct_variable_list_path, manage_inventory_check, override_timerange,
+                                      validate_time_override, validate_request, write_request)
+from scripts.constants import DR_VERSION
 
 
 class TestProcessIssueForm(unittest.TestCase):
@@ -99,10 +101,12 @@ class TestUpdateRequest(unittest.TestCase):
             'inventory_check': 'True'
         }
 
+        self.errors = []
+
         return self
 
     def test_update_request(self):
-        result = update_request(REQUEST_TEMPLATE, self.config, self.issue_info)
+        result = update_request(REQUEST_TEMPLATE, self.config, self.issue_info, self.errors)
         expected = {
             'metadata': {
                 'base_date': '1850-01-01T00:00:00Z',
@@ -167,6 +171,72 @@ class TestUpdateRequest(unittest.TestCase):
                 'region': 'glb'}
         }
         self.assertEqual(result, expected, "Failed to update request from metadata config file.")
+
+    def test_construct_variable_list(self):
+        expected = f"variables/v{DR_VERSION}/a-bc123_1pctCO2_UKCM2-0-LL.txt"
+        self.assertEqual(construct_variable_list_path(self.config), expected,
+                         msg="Failed to construct variable list path")
+
+    def test_manage_inventory_check_jasmin(self):
+        issue_info = {"request_type": "JASMIN request", "inventory_check": "False"}
+        request = {'inventory': {'inventory_check': 'True'}}
+        updated_request = manage_inventory_check(issue_info, request)
+
+        self.assertEqual(updated_request.get('inventory').get('inventory_check'), 'False',
+                         msg="Failed to disable inventory check for a JASMIN request")
+
+    def test_manage_inventory_check_jasmin(self):
+        issue_info = {"request_type": "Standard Met Office Request", "inventory_check": "True"}
+        request = {'inventory': {'inventory_check': 'True'}}
+        updated_request = manage_inventory_check(issue_info, request)
+
+        self.assertEqual(updated_request.get('inventory').get('inventory_check'), 'True',
+                         msg="Failed to apply inventory check choice to a standard Met Office request")
+
+    def test_override_time_range(self):
+        request = {
+            'metadata': {'calendar': '360_day', 'base_date': '1850-01-01T00:00:00Z'},
+            'data': {'start_date': '1850-01-01T00:00:00Z', 'end_date': '2100-01-01T00:00:00Z'}
+        }
+        issue_info = {"start_date_override": "1900-01-01T00:00:00Z", "end_date_override": "2000-01-01T00:00:00Z"}
+        request = override_timerange(issue_info, request, self.errors)
+
+        self.assertEqual(request['data']['start_date'], '1900-01-01T00:00:00Z')
+        self.assertEqual(request['data']['end_date'], '2000-01-01T00:00:00Z')
+
+    def test_validate_time_override_success(self):
+        calendar = '360_day'
+        override = "1900-01-01T00:00:00Z"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'start_date'
+
+        result = validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
+        self.assertEqual(result, override, msg="Failed to validate time override")
+        self.assertEqual(self.errors, [], msg="Unexpected errors identified when validating time override")
+
+    def test_validate_time_override_invalid_format(self):
+        calendar = '360_day'
+        override = "1900-01-00"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'start_date'
+
+        validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
+        self.assertEqual(self.errors, [f"Invalid datetime format for overriding {key} '{override}'."],
+                         msg="Failed to flag invalid datetime override format.")
+
+    def test_validate_time_override_beyond_registered_bounds(self):
+        calendar = '360_day'
+        override = "2150-01-01T00:00:00Z"
+        registered_time_range = ("1850-01-01T00:00:00Z", "2100-01-01T00:00:00Z")
+        base_date = '1850-01-01T00:00:00Z'
+        key = 'end_date'
+
+        validate_time_override(calendar, override, registered_time_range, base_date, key, self.errors)
+        expected_msg = (f"{key} must be within the registered time range "
+                        f"'{registered_time_range[0]} - {registered_time_range[1]}'")
+        self.assertEqual(self.errors, [expected_msg], msg="Failed to flag out of bounds datetime override")
 
 
 class TestValidateRequest(unittest.TestCase):
@@ -234,10 +304,13 @@ class TestValidateRequest(unittest.TestCase):
                 'drs_specs': 'MIP-DRS7',
                 'region': 'glb'}
         }
+        self.errors = []
+
         return self
 
     def test_validate_request_success(self):
-        self.assertEqual(validate_request(self.request), [], "Incorrectly flagged valid request as invalid")
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, [], msg="Incorrectly flagged valid request as invalid")
 
     def test_validate_request_experiment_failure(self):
         # Tests for invalid institution, license and experiment id.
@@ -248,14 +321,16 @@ class TestValidateRequest(unittest.TestCase):
                             "['institution_id could not be found in the cvs', 'license does not match one of the "
                             "expected values given in the cvs', 'experiment id could not be found in the cvs']")
         with self.assertRaises(RuntimeError) as context:
-            validate_request(self.request)
+            validate_request(self.request, [])
         self.assertEqual(str(context.exception), expected_err_msg)
 
     def test_validate_request_mip_failure(self):
         # Tests for invalid mip on a no parent branching method
         self.request["metadata"]["mip"] = "foo"
-        expected_err_msg = ["mip does not match one of the expected values given in the cvs"]
-        self.assertEqual(validate_request(self.request), expected_err_msg, "Failed to flag invalid mip")
+        expected_err_msg = "mip does not match one of the expected values given in the cvs"
+
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, [expected_err_msg], msg="Failed to flag invalid mip")
 
     def test_validate_request_no_parent_failure(self):
         # Tests for invalid parent branching information
@@ -263,7 +338,9 @@ class TestValidateRequest(unittest.TestCase):
         self.request["metadata"]["parent_mip"] = "bar"
         expected_err_msg = ["parent experiment id does not match one of the expected values given in the cvs",
                             "parent mip does not match one of the expected values given in the cvs"]
-        self.assertEqual(validate_request(self.request), expected_err_msg, "Failed to flag invalid parent info")
+
+        validate_request(self.request, self.errors)
+        self.assertEqual(self.errors, expected_err_msg, "Failed to flag invalid parent info")
 
 
 class TestWriteRequest(unittest.TestCase):
