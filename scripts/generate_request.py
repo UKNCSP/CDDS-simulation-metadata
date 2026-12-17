@@ -15,8 +15,8 @@ from configparser import ConfigParser, SectionProxy
 from pathlib import Path
 from datetime import datetime
 
-from constants import WORKFLOW_METADATA_DIR, MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION, FALSEY_ISSUE_FORM_VALUES
-from common import get_latest_cdds_release
+from constants import (WORKFLOW_METADATA_DIR, MIP_TABLE_DIR, CMOR_CV_JSON, DR_VERSION, FALSEY_ISSUE_FORM_VALUES,
+                       CURRENT_CDDS_VERSION)
 
 VARIABLE_LIST_DIR = f"variables/v{DR_VERSION}"
 REQUEST_FILENAME_PREFIXES = {
@@ -303,12 +303,7 @@ def generate_request_config() -> None:
     # Populate the request template with values from the workflow metadata config file and re validate where possible.
     update_request(request, config, issue_info)
     errors = validate_request(request)
-    try:
-        release = get_latest_cdds_release()
-    except RuntimeError as context:
-        release = "unknown"
-        errors.append(context)
-    filename = write_request(filename_prefix, config["data"], request, errors, release)
+    filename = write_request(filename_prefix, config["data"], request, errors, CURRENT_CDDS_VERSION)
     delim = "EOF"
 
     # Note the relative path to the generated request and assocaited variable list to help with user navigation.

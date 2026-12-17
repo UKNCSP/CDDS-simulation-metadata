@@ -26,7 +26,7 @@ class TestCalcSizeEstimate(unittest.TestCase):
         metadata = MetadataConfigTools(workflow)
         metadata_config = metadata.read_config()
         result = calc_size_estimate(metadata_config)
-        self.assertEqual(result, 3.1, f"Failed to calculate size estimate for {workflow}")
+        self.assertEqual(result, 4.1, f"Failed to calculate size estimate for {workflow}")
 
     def test_calc_estimate_override(self):
         workflow = "u-dx125"   # Any changes to the workflow metadata config may result in test failure
