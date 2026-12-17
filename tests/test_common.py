@@ -2,11 +2,10 @@
 # Please see LICENSE.md for license details.
 import unittest
 import os
-import requests
 
-from unittest.mock import MagicMock, mock_open, patch
+from unittest.mock import mock_open, patch
 
-from scripts.common import read_json, get_issue, process_metadata, format_message, get_latest_cdds_release
+from scripts.common import read_json, get_issue, process_metadata, format_message
 
 
 class TestReadJson(unittest.TestCase):
