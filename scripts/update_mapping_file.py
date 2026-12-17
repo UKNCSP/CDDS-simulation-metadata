@@ -11,8 +11,7 @@ import os
 import requests
 import json
 
-from constants import MAPPINGS_FILE_LOCATION, DR_VERSION
-from common import get_latest_cdds_release
+from constants import MAPPINGS_FILE_LOCATION, DR_VERSION, CURRENT_CDDS_VERSION
 
 from datetime import date
 
@@ -77,8 +76,7 @@ with open(MAPPINGS_FILE_LOCATION, "w") as f:
 
 badge_link = "https://github.com/UKNCSP/CDDS-simulation-metadata/actions/workflows/deploy_pages.yml/badge.svg"
 workflow_link = "https://github.com/UKNCSP/CDDS-simulation-metadata/actions/workflows/deploy_pages.yml"
-cdds_release = get_latest_cdds_release()
 with open("README.md", "w") as f:
     f.write(README_TEMPLATE.format(
-        date.today().year, badge_link, workflow_link, mapping_file_version, DR_VERSION, cdds_release)
+        date.today().year, badge_link, workflow_link, mapping_file_version, DR_VERSION, CURRENT_CDDS_VERSION)
     )
